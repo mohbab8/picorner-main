@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241A44">
+<title>Pi Corner</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241A44; --violet:#5B3FD1; --saffron:#F2A900; --paper:#F5F3FA;
+  --card:#FFFFFF; --line:#E1DCEE; --mute:#6E6789; --ok:#1C8A5B; --bad:#C23A3A;
+  color-scheme: light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;padding-bottom:84px;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+
+/* Header */
+.top{background:var(--ink);color:#fff;padding:14px 16px 22px;position:relative;overflow:hidden}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.brand{font-weight:800;font-size:22px;letter-spacing:.2px}
+.brand b{color:var(--saffron)}
+.top-actions{display:flex;gap:8px}
+.pill{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
+.pill.on{border-color:var(--saffron);color:var(--saffron)}
+.hero{position:relative;z-index:1;margin-top:18px;max-width:72%}
+.hero h1{font-size:24px;line-height:1.35;font-weight:800}
+.hero p{margin-top:6px;color:#CFC6EE;font-size:15px}
+.rings{position:absolute;inset-inline-end:-60px;bottom:-70px;width:230px;height:230px;border-radius:50%;
+  background:repeating-radial-gradient(circle at center,transparent 0 22px,rgba(242,169,0,.55) 22px 24px);opacity:.85}
+.rings::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;background:var(--saffron)}
+
+/* Screens */
+main{max-width:720px;margin:0 auto;padding:16px}
+.screen{display:none}
+.screen.active{display:block}
+.section-title{font-size:18px;font-weight:700;margin:14px 0 10px}
+.intro{color:var(--mute);margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row > *{flex:1;min-width:0}
+.row .shrink{flex:0 0 auto}
+input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;width:100%}
+textarea{min-height:100px;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.count{color:var(--mute);font-size:14px;margin:2px 0 10px}
+
+/* Lists */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;text-align:start;width:100%;align-items:center}
+.item:hover{border-color:var(--violet)}
+.thumb{flex:0 0 auto;width:64px;height:64px;border-radius:12px;object-fit:cover;background:#EDE8FB;display:grid;place-items:center;font-size:28px}
+.thumb.svc{background:#FFF1CC}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:17px;line-height:1.35}
+.item-meta{color:var(--mute);font-size:14px;margin-top:2px}
+.item-side{text-align:end;white-space:nowrap}
+.price{font-weight:800;font-size:17px;color:var(--violet)}
+.dist{font-size:13px;color:var(--ok);font-weight:500}
+.mini{display:inline-block;font-size:12px;background:var(--paper);border-radius:6px;padding:1px 7px;color:var(--mute);margin-inline-end:4px}
+.empty{text-align:center;color:var(--mute);padding:34px 14px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+
+/* Forms */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label,.lbl{font-size:14px;color:var(--mute);font-weight:500}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--violet);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;width:100%;font-size:16px}
+.btn.alt{background:#fff;color:var(--violet);border:1.5px solid var(--violet)}
+.btn.gold{background:var(--saffron);color:var(--ink)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.btn + .btn{margin-top:8px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg button.active{background:var(--violet);color:#fff}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:2px;inset-inline-end:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(36,26,68,.85);color:#fff;font-size:14px;line-height:1}
+.tips ul{padding-inline-start:20px;color:var(--mute);font-size:14px}
+.tips li{margin-top:4px}
+.status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Bottom nav */
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:8px 4px 10px;font-size:14px;color:var(--mute);font-weight:500;border-top:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:0}
+nav button .ic{font-size:18px;line-height:1.2}
+nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight:800}
+
+/* Detail sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(36,26,68,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto}
+@media(min-width:720px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{font-size:21px;line-height:1.35;margin:4px 0}
+.sheet .big-price{font-size:22px;font-weight:800;color:var(--violet);margin-bottom:8px}
+.gal{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.gal img{height:200px;border-radius:12px;flex:none;max-width:85%;object-fit:cover}
+.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0}
+.sheet dt{color:var(--mute);font-size:14px}
+.sheet dd{font-weight:500;word-break:break-word}
+.sheet p.desc{white-space:pre-wrap;margin:8px 0}
+.sheet .actions{margin-top:14px}
+
+.toast{position:fixed;inset-inline:16px;bottom:96px;max-width:420px;margin-inline:auto;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:30;display:none;text-align:center}
+.toast.show{display:block}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 6px}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand">Pi <b>Corner</b></div>
+    <div class="top-actions">
+      <button class="pill" id="langBtn" type="button">EN</button>
+      <button class="pill" id="loginBtn" type="button" data-i18n="signin"></button>
+    </div>
+  </div>
+  <div class="hero">
+    <h1 data-i18n="heroTitle"></h1>
+    <p data-i18n="heroSub"></p>
+  </div>
+  <div class="rings" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- Ads -->
+  <section class="screen active" id="s-home">
+    <div class="row">
+      <input id="qAds" type="search" data-i18n-ph="qPhAds" autocomplete="off">
+    </div>
+    <div class="row">
+      <input id="cityAds" type="search" data-i18n-ph="cityPh" autocomplete="off">
+      <button class="btn alt shrink" id="nearBtn" type="button" style="width:auto" data-i18n="nearBtn"></button>
+    </div>
+    <div class="chips" id="chipsAds"></div>
+    <div class="row">
+      <select id="sortAds" aria-label="sort"></select>
+    </div>
+    <div class="count" id="countAds" aria-live="polite"></div>
+    <div class="list" id="listAds"></div>
+  </section>
+
+  <!-- Services -->
+  <section class="screen" id="s-svc">
+    <p class="intro" data-i18n="svcIntro"></p>
+    <div class="row">
+      <input id="qSvc" type="search" data-i18n-ph="qPhSvc" autocomplete="off">
+    </div>
+    <div class="row">
+      <input id="citySvc" type="search" data-i18n-ph="cityPh" autocomplete="off">
+      <select id="sortSvc" aria-label="sort"></select>
+    </div>
+    <div class="chips" id="chipsSvc"></div>
+    <div class="count" id="countSvc" aria-live="polite"></div>
+    <div class="list" id="listSvc"></div>
+    <div style="margin-top:14px"><button class="btn gold" id="regSvcBtn" type="button" data-i18n="regSvcBtn"></button></div>
+  </section>
+
+  <!-- Add -->
+  <section class="screen" id="s-add">
+    <div class="seg" role="tablist">
+      <button type="button" id="tabAdBtn" class="active" data-tab="ad" data-i18n="tabAd"></button>
+      <button type="button" id="tabSvcBtn" data-tab="svc" data-i18n="tabSvc"></button>
+    </div>
+
+    <form id="adForm" class="panel" novalidate>
+      <div class="field"><label for="aTitle" data-i18n="fTitle"></label><input id="aTitle" maxlength="80"></div>
+      <div class="grid">
+        <div class="field"><label for="aCat" data-i18n="fCat"></label><select id="aCat"></select></div>
+        <div class="field"><label for="aCond" data-i18n="fCond"></label><select id="aCond"></select></div>
+      </div>
+      <div class="field"><label for="aPrice" data-i18n="fPrice"></label><input id="aPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div class="grid">
+        <div class="field"><label for="aCity" data-i18n="fCity"></label><input id="aCity" maxlength="60"></div>
+        <div class="field"><label for="aArea" data-i18n="fArea"></label><input id="aArea" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="aPhone" data-i18n="fPhone"></label><input id="aPhone" type="tel" inputmode="tel" maxlength="20" placeholder="+249..."><span class="hint" data-i18n="phoneHint"></span></div>
+      <div class="field"><label for="aDesc" data-i18n="fDesc"></label><textarea id="aDesc" maxlength="1000"></textarea></div>
+      <div class="field">
+        <label for="aFile" data-i18n="fPhotos"></label>
+        <input id="aFile" type="file" accept="image/*" multiple>
+        <div class="photos" id="aPhotos"></div>
+        <span class="hint" data-i18n="photosHint"></span>
+      </div>
+      <button class="btn alt" type="button" id="aLocBtn" data-i18n="fLoc"></button>
+      <p class="hint" id="aLocNote"></p>
+      <div style="margin-top:12px"><button class="btn" type="submit" data-i18n="btnPublishAd"></button></div>
+    </form>
+
+    <form id="svcForm" class="panel" novalidate hidden>
+      <div class="field"><label for="sName" data-i18n="sName"></label><input id="sName" maxlength="60"></div>
+      <div class="field"><span class="lbl" data-i18n="sServices"></span><div class="chips" id="sChips" style="flex-wrap:wrap;overflow:visible"></div></div>
+      <div class="field"><label for="sHeadline" data-i18n="sHeadline"></label><input id="sHeadline" maxlength="80"></div>
+      <div class="grid">
+        <div class="field"><label for="sYears" data-i18n="sYears"></label><input id="sYears" type="number" min="0" max="60" inputmode="numeric"></div>
+        <div class="field"><label for="sAvail" data-i18n="sAvail"></label><input id="sAvail" maxlength="60" data-i18n-ph="sAvailPh"></div>
+      </div>
+      <div class="field"><label for="sBio" data-i18n="sBio"></label><textarea id="sBio" maxlength="1200" data-i18n-ph="sBioPh"></textarea></div>
+      <div class="grid">
+        <div class="field"><label for="sCity" data-i18n="fCity"></label><input id="sCity" maxlength="60"></div>
+        <div class="field"><label for="sArea" data-i18n="fArea"></label><input id="sArea" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="sAreas" data-i18n="sAreas"></label><input id="sAreas" maxlength="120"></div>
+      <div class="grid">
+        <div class="field"><label for="sPrice" data-i18n="sPrice"></label><input id="sPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="sUnit" data-i18n="sUnit"></label><select id="sUnit"></select></div>
+      </div>
+      <div class="field"><label for="sPhone" data-i18n="fPhone"></label><input id="sPhone" type="tel" inputmode="tel" maxlength="20" placeholder="+249..."></div>
+      <div class="field"><label><input id="sWa" type="checkbox" style="width:auto;min-height:0;margin-inline-end:8px" checked><span data-i18n="sWa"></span></label></div>
+      <div class="field">
+        <label for="sFile" data-i18n="sPhotos"></label>
+        <input id="sFile" type="file" accept="image/*" multiple>
+        <div class="photos" id="sPhotos"></div>
+        <span class="hint" data-i18n="photosHint"></span>
+      </div>
+      <button class="btn alt" type="button" id="sLocBtn" data-i18n="fLoc"></button>
+      <p class="hint" id="sLocNote"></p>
+      <div style="margin-top:12px"><button class="btn" type="submit" data-i18n="btnPublishSvc"></button></div>
+    </form>
+
+    <div class="panel tips">
+      <strong data-i18n="tipsTitle"></strong>
+      <ul id="tipsList"></ul>
+    </div>
+  </section>
+
+  <!-- Account -->
+  <section class="screen" id="s-me">
+    <div id="meBox"></div>
+  </section>
+
+  <p class="foot"><span data-i18n="piOnly"></span> &nbsp;|&nbsp; <a href="term.html" data-i18n="terms"></a> &nbsp;|&nbsp; <a href="privacy.html" data-i18n="privacy"></a></p>
+</main>
+
+<nav id="nav">
+  <button type="button" data-go="home" class="active"><span class="ic" aria-hidden="true">🏷️</span><span data-i18n="navHome"></span></button>
+  <button type="button" data-go="svc"><span class="ic" aria-hidden="true">🛠️</span><span data-i18n="navSvc"></span></button>
+  <button type="button" data-go="add"><span class="ic" aria-hidden="true">➕</span><span data-i18n="navAdd"></span></button>
+  <button type="button" data-go="me"><span class="ic" aria-hidden="true">👤</span><span data-i18n="navMe"></span></button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg" aria-hidden="true"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= Settings ================= */
+// true = posting requires Pi login (use Pi Browser). Set to false only to test in a regular browser.
+const REQUIRE_PI_LOGIN = true;
+// Mainnet: no sandbox flag.
+try { Pi.init({ version: "2.0" }); } catch (e) {}
+
+/* ================= Categories ================= */
+const GOODS = [
+  {k:'electronics', e:'📱', ar:'إلكترونيات', en:'Electronics'},
+  {k:'appliances',  e:'🧺', ar:'أجهزة منزلية', en:'Home appliances'},
+  {k:'furniture',   e:'🛋️', ar:'أثاث', en:'Furniture'},
+  {k:'clothes',     e:'👗', ar:'ملابس وأحذية', en:'Clothes & shoes'},
+  {k:'vehicles',    e:'🚗', ar:'مركبات', en:'Vehicles'},
+  {k:'tools',       e:'🧰', ar:'أدوات ومعدات', en:'Tools & equipment'},
+  {k:'kids',        e:'🧸', ar:'مستلزمات أطفال', en:'Kids'},
+  {k:'books',       e:'📚', ar:'كتب وهوايات', en:'Books & hobbies'},
+  {k:'othergoods',  e:'📦', ar:'أخرى', en:'Other'}
+];
+const SERVICES = [
+  {k:'plumbing',    e:'🚰', ar:'سباكة', en:'Plumbing'},
+  {k:'electric',    e:'⚡', ar:'كهرباء', en:'Electrical'},
+  {k:'cleaning',    e:'🧹', ar:'نظافة منازل', en:'House cleaning'},
+  {k:'painting',    e:'🎨', ar:'نقاشة ودهان', en:'Painting'},
+  {k:'carpentry',   e:'🪚', ar:'نجارة', en:'Carpentry'},
+  {k:'ac',          e:'❄️', ar:'تكييف وتبريد', en:'AC & cooling'},
+  {k:'appliance',   e:'🔧', ar:'صيانة أجهزة منزلية', en:'Appliance repair'},
+  {k:'tiles',       e:'🧱', ar:'بلاط وسيراميك', en:'Tiling'},
+  {k:'gypsum',      e:'🏠', ar:'جبس وديكور', en:'Gypsum & decor'},
+  {k:'metal',       e:'🔩', ar:'حدادة وألمنيوم وزجاج', en:'Metal, aluminum & glass'},
+  {k:'building',    e:'🏗️', ar:'بناء وتشطيب', en:'Building & finishing'},
+  {k:'insulation',  e:'💧', ar:'عزل مائي وحراري', en:'Insulation & waterproofing'},
+  {k:'garden',      e:'🌿', ar:'حدائق وزراعة', en:'Gardening'},
+  {k:'pest',        e:'🐜', ar:'مكافحة حشرات', en:'Pest control'},
+  {k:'moving',      e:'🚚', ar:'نقل أثاث', en:'Furniture moving'},
+  {k:'water',       e:'🚿', ar:'خزانات ومضخات مياه', en:'Water tanks & pumps'},
+  {k:'solar',       e:'☀️', ar:'طاقة شمسية', en:'Solar energy'},
+  {k:'cctv',        e:'📹', ar:'كاميرات ودش', en:'CCTV & satellite'},
+  {k:'network',     e:'📶', ar:'شبكات وإنترنت', en:'Networks & internet'},
+  {k:'locksmith',   e:'🔑', ar:'أقفال ومفاتيح', en:'Locksmith'},
+  {k:'upholstery',  e:'🪡', ar:'تنجيد وستائر', en:'Upholstery & curtains'},
+  {k:'laundry',     e:'👕', ar:'غسيل وكي', en:'Laundry & ironing'},
+  {k:'cooking',     e:'🍲', ar:'طبخ ومناسبات', en:'Cooking & catering'},
+  {k:'care',        e:'🧒', ar:'رعاية أطفال ومسنين', en:'Child & elder care'},
+  {k:'handyman',    e:'🛠️', ar:'فني متعدد المهام', en:'Handyman'},
+  {k:'otherservice',e:'✨', ar:'خدمات أخرى', en:'Other services'}
+];
+const UNITS = ['uVisit','uHour','uDay','uJob'];
+
+/* ================= Text ================= */
+const I18N = {
+  ar: {
+    langBtn:'EN', signin:'الدخول بحساب Pi', hi:'أهلاً',
+    heroTitle:'اشترِ وبِع واطلب خدمات في منطقتك',
+    heroSub:'سوق محلي للسلع وخدمات المنازل. كل الأسعار والمعاملات بعملة Pi.',
+    navHome:'الإعلانات', navSvc:'الخدمات', navAdd:'أضف', navMe:'حسابي',
+    qPhAds:'ابحث عن منتج', qPhSvc:'ابحث عن فني أو خدمة', cityPh:'المدينة',
+    nearBtn:'الأقرب إليّ', nearOn:'تم تحديد موقعك التقريبي', nearErr:'تعذّر تحديد الموقع. تأكد من السماح بالوصول للموقع.',
+    sortNew:'الأحدث', sortLow:'الأقل سعراً', sortHigh:'الأعلى سعراً', sortNear:'الأقرب', sortExp:'الأكثر خبرة',
+    all:'الكل', results:'نتيجة',
+    emptyAds:'لا توجد إعلانات هنا بعد. كن أول من يضيف إعلاناً.',
+    emptySvc:'لا يوجد مقدمو خدمة في هذا القسم بعد. سجّل خدمتك ليجدك الناس.',
+    svcIntro:'اعثر على سباك أو كهربائي أو عمال نظافة وكل فنيي المنزل بالقرب منك.',
+    regSvcBtn:'سجّل كمقدم خدمة',
+    tabAd:'إعلان بيع', tabSvc:'سجّل خدمتك',
+    fTitle:'عنوان الإعلان', fCat:'القسم', fCond:'الحالة', condNew:'جديد', condUsed:'مستعمل',
+    fPrice:'السعر (π)', fCity:'المدينة', fArea:'الحي أو المنطقة',
+    fPhone:'رقم التواصل', phoneHint:'اكتبه مع رمز الدولة ليعمل واتساب.',
+    fDesc:'الوصف والتفاصيل', fPhotos:'الصور', photosHint:'حتى 4 صور، وتُضغط تلقائياً.',
+    fLoc:'حدد موقعي (اختياري)', locDone:'تم حفظ موقعك التقريبي (نحو كيلومتر).',
+    btnPublishAd:'نشر الإعلان',
+    sName:'الاسم أو اسم النشاط', sServices:'نوع الخدمة (اختر واحدة أو أكثر)',
+    sHeadline:'عنوان قصير عن خدمتك', sYears:'سنوات الخبرة', sAvail:'أوقات العمل', sAvailPh:'مثال: يومياً من 8 ص إلى 6 م',
+    sBio:'تفاصيل عملك وخبرتك', sBioPh:'اكتب ما تقدمه، وأنواع الأعمال التي نفذتها، ومميزاتك.',
+    sAreas:'المناطق التي تخدمها', sPrice:'السعر يبدأ من (π)', sUnit:'الوحدة',
+    uVisit:'للزيارة', uHour:'للساعة', uDay:'لليوم', uJob:'للعمل',
+    sWa:'متاح على واتساب', sPhotos:'صور من أعمالك السابقة', btnPublishSvc:'نشر خدمتي',
+    tipsTitle:'نصائح للأمان',
+    tips:[
+      'قابل البائع أو الفني في مكان عام أو بحضور شخص آخر.',
+      'افحص المنتج أو العمل قبل أي دفع.',
+      'لا تشارك كلمة مرور حسابك أو عبارة استرداد محفظة Pi مع أي شخص.',
+      'تجنب أي طلب دفع مسبق من شخص لا تعرفه.'
+    ],
+    meSignin:'سجّل الدخول بحساب Pi لتنشر إعلاناتك وتدير حسابك.',
+    myAds:'إعلاناتي', myProfiles:'خدماتي', myFavs:'المفضلة', noneYet:'لا يوجد شيء هنا بعد.',
+    call:'اتصال', whatsapp:'واتساب', share:'مشاركة', fav:'أضف للمفضلة', unfav:'إزالة من المفضلة',
+    del:'حذف', close:'إغلاق',
+    yrs:'سنة خبرة', from:'يبدأ من', seller:'صاحب الإعلان', category:'القسم', condition:'الحالة',
+    location:'الموقع', posted:'تاريخ النشر', services:'الخدمات', experience:'الخبرة', workAreas:'مناطق الخدمة',
+    availability:'أوقات العمل', about:'نبذة', price:'السعر',
+    needLogin:'سجّل الدخول بحساب Pi أولاً.',
+    needFields:'املأ العنوان والسعر والمدينة ورقم تواصل صحيح.',
+    needPhoto:'أضف صورة واحدة على الأقل.',
+    needSvc:'اكتب الاسم، واختر نوع خدمة، واكتب العنوان والتفاصيل والمدينة ورقم صحيح.',
+    published:'تم نشر الإعلان', publishedSvc:'تم تسجيل خدمتك', deleted:'تم الحذف',
+    storageFull:'المساحة ممتلئة. قلّل عدد الصور أو احذف إعلانات قديمة.',
+    maxPhotos:'الحد الأقصى 4 صور.', photoErr:'تعذّر قراءة الصورة.',
+    noPi:'افتح التطبيق من Pi Browser لتسجيل الدخول.', piFail:'تعذّر تسجيل الدخول. حاول مرة أخرى.',
+    confirmDel:'هل تريد الحذف؟', copied:'تم نسخ الرابط',
+    piOnly:'كل المعاملات بعملة Pi فقط', terms:'الشروط', privacy:'الخصوصية'
+  },
+  en: {
+    langBtn:'عربي', signin:'Sign in with Pi', hi:'Hi',
+    heroTitle:'Buy, sell and hire help near you',
+    heroSub:'A local marketplace for goods and home services. All prices and payments are in Pi.',
+    navHome:'Listings', navSvc:'Services', navAdd:'Add', navMe:'Account',
+    qPhAds:'Search for an item', qPhSvc:'Search for a pro or service', cityPh:'City',
+    nearBtn:'Near me', nearOn:'Your approximate location is set', nearErr:'Could not get your location. Please allow location access.',
+    sortNew:'Newest', sortLow:'Lowest price', sortHigh:'Highest price', sortNear:'Nearest', sortExp:'Most experienced',
+    all:'All', results:'results',
+    emptyAds:'No listings here yet. Be the first to post one.',
+    emptySvc:'No service providers in this category yet. Register your service so people can find you.',
+    svcIntro:'Find a plumber, electrician, cleaners and every home technician near you.',
+    regSvcBtn:'Register as a service provider',
+    tabAd:'Sell an item', tabSvc:'Register your service',
+    fTitle:'Listing title', fCat:'Category', fCond:'Condition', condNew:'New', condUsed:'Used',
+    fPrice:'Price (π)', fCity:'City', fArea:'District or area',
+    fPhone:'Contact number', phoneHint:'Include the country code so WhatsApp works.',
+    fDesc:'Description and details', fPhotos:'Photos', photosHint:'Up to 4 photos, compressed automatically.',
+    fLoc:'Set my location (optional)', locDone:'Your approximate location is saved (about 1 km).',
+    btnPublishAd:'Publish listing',
+    sName:'Your name or business name', sServices:'Type of service (pick one or more)',
+    sHeadline:'Short headline about your service', sYears:'Years of experience', sAvail:'Working hours', sAvailPh:'e.g. Daily 8 AM to 6 PM',
+    sBio:'Your work and experience', sBioPh:'Describe what you offer, the jobs you have done, and what sets you apart.',
+    sAreas:'Areas you serve', sPrice:'Price starts from (π)', sUnit:'Unit',
+    uVisit:'per visit', uHour:'per hour', uDay:'per day', uJob:'per job',
+    sWa:'Available on WhatsApp', sPhotos:'Photos of your past work', btnPublishSvc:'Publish my service',
+    tipsTitle:'Safety tips',
+    tips:[
+      'Meet the seller or technician in a public place or with another person.',
+      'Check the item or the work before you pay.',
+      'Never share your account password or Pi wallet passphrase with anyone.',
+      'Avoid advance payment requests from people you do not know.'
+    ],
+    meSignin:'Sign in with Pi to post listings and manage your account.',
+    myAds:'My listings', myProfiles:'My services', myFavs:'Favorites', noneYet:'Nothing here yet.',
+    call:'Call', whatsapp:'WhatsApp', share:'Share', fav:'Add to favorites', unfav:'Remove from favorites',
+    del:'Delete', close:'Close',
+    yrs:'years of experience', from:'From', seller:'Posted by', category:'Category', condition:'Condition',
+    location:'Location', posted:'Posted', services:'Services', experience:'Experience', workAreas:'Service areas',
+    availability:'Working hours', about:'About', price:'Price',
+    needLogin:'Sign in with Pi first.',
+    needFields:'Fill in the title, price, city and a valid contact number.',
+    needPhoto:'Add at least one photo.',
+    needSvc:'Enter your name, pick a service, and fill in the headline, details, city and a valid number.',
+    published:'Listing published', publishedSvc:'Your service is registered', deleted:'Deleted',
+    storageFull:'Storage is full. Use fewer photos or delete old listings.',
+    maxPhotos:'Maximum 4 photos.', photoErr:'Could not read the photo.',
+    noPi:'Open the app in Pi Browser to sign in.', piFail:'Sign-in failed. Please try again.',
+    confirmDel:'Delete this?', copied:'Link copied',
+    piOnly:'All payments are in Pi only', terms:'Terms', privacy:'Privacy'
+  }
+};
+
+/* ================= Storage ================= */
+// Data layer: today it uses this device's storage. To share listings between all users,
+// replace load/save with calls to a server API (Vercel function + database).
+const mem = {};
+function load(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return (k in mem) ? mem[k] : d; } }
+function save(k, v){ mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+
+/* ================= State ================= */
+const state = {
+  lang: load('pc_lang','ar') === 'en' ? 'en' : 'ar',
+  screen: 'home', tab: 'ad',
+  goodsCat: 'all', svcCat: 'all',
+  sortAds: 'new', sortSvc: 'new',
+  loc: null, user: null
+};
+let ads = load('pc_ads', []);
+let providers = load('pc_providers', []);
+let favs = load('pc_favs', []);
+let aPhotos = [], sPhotos = [], aLoc = null, sLoc = null;
+const sSel = new Set();
+
+const $ = id => document.getElementById(id);
+const t = k => (I18N[state.lang][k] !== undefined ? I18N[state.lang][k] : k);
+const lab = c => c[state.lang];
+const gcat = k => GOODS.find(c => c.k === k) || GOODS[GOODS.length - 1];
+const scat = k => SERVICES.find(c => c.k === k) || SERVICES[SERVICES.length - 1];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmt = n => Number(n).toLocaleString('en', {maximumFractionDigits: 4}) + ' π';
+const isOwn = x => !x.owner || x.owner === state.user;
+
+let toastTimer;
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ================= Helpers ================= */
+function validPhone(p){ const d = String(p).replace(/\D/g, ''); return d.length >= 7 && d.length <= 15; }
+function dist(a, b){
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function distOf(x){ return (state.loc && x.lat != null && x.lng != null) ? dist(state.loc, x) : null; }
+function fmtDist(d){ return d < 1 ? '< 1 km' : d.toFixed(1) + ' km'; }
+function getLoc(){
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej();
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2)}),
+      () => rej(), {enableHighAccuracy: false, timeout: 10000});
+  });
+}
+function compress(file, max = 900, q = 0.72){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.round(img.width * s), h = Math.round(img.height * s);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function renderPhotos(arr, box){
+  box.innerHTML = arr.map((s, i) => `<div class="ph"><img src="${s}" alt=""><button type="button" data-i="${i}" aria-label="remove">×</button></div>`).join('');
+}
+async function addPhotos(input, arr, box){
+  const files = [...input.files]; input.value = '';
+  for (const f of files){
+    if (arr.length >= 4){ toast(t('maxPhotos')); break; }
+    try { arr.push(await compress(f)); } catch(e){ toast(t('photoErr')); }
+  }
+  renderPhotos(arr, box);
+}
+
+/* ================= Language ================= */
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $('langBtn').textContent = t('langBtn');
+  $('tipsList').innerHTML = I18N[state.lang].tips.map(x => `<li>${esc(x)}</li>`).join('');
+  buildControls(); updateLogin(); renderAll();
+}
+$('langBtn').addEventListener('click', () => {
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  save('pc_lang', state.lang); applyLang();
+});
+
+function chipsHtml(list, active){
+  return `<button type="button" class="chip" data-k="all" aria-pressed="${active === 'all'}">${esc(t('all'))}</button>` +
+    list.map(c => `<button type="button" class="chip" data-k="${c.k}" aria-pressed="${active === c.k}">${c.e} ${esc(lab(c))}</button>`).join('');
+}
+function buildControls(){
+  $('chipsAds').innerHTML = chipsHtml(GOODS, state.goodsCat);
+  $('chipsSvc').innerHTML = chipsHtml(SERVICES, state.svcCat);
+  const keep = (id, def) => $(id).value || def;
+  const aCat = keep('aCat', 'electronics'), aCond = keep('aCond', 'used'), sUnit = keep('sUnit', 'uVisit');
+  $('aCat').innerHTML = GOODS.map(c => `<option value="${c.k}">${esc(c.e + ' ' + lab(c))}</option>`).join('');
+  $('aCond').innerHTML = `<option value="new">${esc(t('condNew'))}</option><option value="used">${esc(t('condUsed'))}</option>`;
+  $('sUnit').innerHTML = UNITS.map(u => `<option value="${u}">${esc(t(u))}</option>`).join('');
+  $('aCat').value = aCat; $('aCond').value = aCond; $('sUnit').value = sUnit;
+  $('sortAds').innerHTML = ['new','low','high','near'].map(m => `<option value="${m}">${esc(t({new:'sortNew',low:'sortLow',high:'sortHigh',near:'sortNear'}[m]))}</option>`).join('');
+  $('sortSvc').innerHTML = ['new','exp','low','near'].map(m => `<option value="${m}">${esc(t({new:'sortNew',exp:'sortExp',low:'sortLow',near:'sortNear'}[m]))}</option>`).join('');
+  $('sortAds').value = state.sortAds; $('sortSvc').value = state.sortSvc;
+  buildSvcPicker();
+  $('aLocNote').textContent = aLoc ? t('locDone') : '';
+  $('sLocNote').textContent = sLoc ? t('locDone') : '';
+}
+function buildSvcPicker(){
+  $('sChips').innerHTML = SERVICES.map(c =>
+    `<button type="button" class="chip" data-k="${c.k}" aria-pressed="${sSel.has(c.k)}">${c.e} ${esc(lab(c))}</button>`).join('');
+}
+
+/* ================= Navigation ================= */
+function go(screen){
+  state.screen = screen;
+  ['home','svc','add','me'].forEach(s => $('s-' + s).classList.toggle('active', s === screen));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === screen));
+  window.scrollTo(0, 0);
+  if (screen === 'me') renderMe();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (b) go(b.dataset.go); });
+function showTab(tab){
+  state.tab = tab;
+  $('adForm').hidden = tab !== 'ad';
+  $('svcForm').hidden = tab !== 'svc';
+  $('tabAdBtn').classList.toggle('active', tab === 'ad');
+  $('tabSvcBtn').classList.toggle('active', tab === 'svc');
+}
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+$('regSvcBtn').addEventListener('click', () => { go('add'); showTab('svc'); });
+
+/* ================= Filtering and sorting ================= */
+function pv(x, empty){ return (x.price == null || x.price === '') ? empty : +x.price; }
+function sortList(list, mode){
+  const d = x => { const v = distOf(x); return v == null ? Infinity : v; };
+  const fn = {
+    new:  (a, b) => b.createdAt - a.createdAt,
+    low:  (a, b) => pv(a, Infinity) - pv(b, Infinity),
+    high: (a, b) => pv(b, -Infinity) - pv(a, -Infinity),
+    near: (a, b) => d(a) - d(b),
+    exp:  (a, b) => (b.years || 0) - (a.years || 0)
+  }[mode] || ((a, b) => b.createdAt - a.createdAt);
+  return list.slice().sort(fn);
+}
+function matches(txt, q){ return !q || txt.toLowerCase().includes(q.trim().toLowerCase()); }
+
+/* ================= Cards ================= */
+function adCard(a){
+  const c = gcat(a.cat), d = distOf(a);
+  const thumb = a.photos && a.photos[0] ? `<img class="thumb" src="${a.photos[0]}" alt="">` : `<div class="thumb" aria-hidden="true">${c.e}</div>`;
+  return `<button type="button" class="item" data-kind="ad" data-id="${esc(a.id)}">${thumb}
+    <div class="item-body"><div class="item-title">${esc(a.title)}</div>
+      <div class="item-meta">${esc(a.city)}${a.area ? ', ' + esc(a.area) : ''}</div>
+      <div class="item-meta"><span class="mini">${esc(lab(c))}</span><span class="mini">${esc(t(a.cond === 'new' ? 'condNew' : 'condUsed'))}</span></div></div>
+    <div class="item-side"><div class="price">${fmt(a.price)}</div>${d != null ? `<div class="dist">${fmtDist(d)}</div>` : ''}</div></button>`;
+}
+function svCard(p){
+  const d = distOf(p), first = scat(p.services[0]);
+  const thumb = p.photos && p.photos[0] ? `<img class="thumb" src="${p.photos[0]}" alt="">` : `<div class="thumb svc" aria-hidden="true">${first.e}</div>`;
+  const chips = p.services.slice(0, 3).map(k => `<span class="mini">${esc(lab(scat(k)))}</span>`).join('') +
+    (p.services.length > 3 ? `<span class="mini">+${p.services.length - 3}</span>` : '');
+  return `<button type="button" class="item" data-kind="svc" data-id="${esc(p.id)}">${thumb}
+    <div class="item-body"><div class="item-title">${esc(p.name)}</div>
+      <div class="item-meta">${esc(p.headline)}</div>
+      <div class="item-meta">${esc(p.city)}${p.area ? ', ' + esc(p.area) : ''}${p.years ? ' - ' + esc(p.years) + ' ' + esc(t('yrs')) : ''}</div>
+      <div class="item-meta">${chips}</div></div>
+    <div class="item-side">${p.price != null && p.price !== '' ? `<div class="item-meta">${esc(t('from'))}</div><div class="price">${fmt(p.price)}</div><div class="item-meta">${esc(t(p.unit))}</div>` : ''}${d != null ? `<div class="dist">${fmtDist(d)}</div>` : ''}</div></button>`;
+}
+
+/* ================= Render ================= */
+function renderAds(){
+  const q = $('qAds').value, city = $('cityAds').value;
+  let list = ads.filter(a =>
+    (state.goodsCat === 'all' || a.cat === state.goodsCat) &&
+    matches(a.title + ' ' + (a.desc || '') + ' ' + (a.area || ''), q) &&
+    matches(a.city, city));
+  list = sortList(list, state.sortAds);
+  $('countAds').textContent = list.length + ' ' + t('results');
+  $('listAds').innerHTML = list.length ? list.map(adCard).join('') : `<div class="empty">${esc(t('emptyAds'))}</div>`;
+}
+function renderSvc(){
+  const q = $('qSvc').value, city = $('citySvc').value;
+  let list = providers.filter(p =>
+    (state.svcCat === 'all' || p.services.includes(state.svcCat)) &&
+    matches(p.name + ' ' + p.headline + ' ' + (p.bio || '') + ' ' + (p.areas || ''), q) &&
+    matches(p.city + ' ' + (p.area || '') + ' ' + (p.areas || ''), city));
+  list = sortList(list, state.sortSvc);
+  $('countSvc').textContent = list.length + ' ' + t('results');
+  $('listSvc').innerHTML = list.length ? list.map(svCard).join('') : `<div class="empty">${esc(t('emptySvc'))}</div>`;
+}
+function renderMe(){
+  let h = '';
+  if (!state.user){
+    h += `<div class="panel"><p style="margin-bottom:12px">${esc(t('meSignin'))}</p><button class="btn" type="button" id="meLogin">${esc(t('signin'))}</button></div>`;
+  } else {
+    h += `<div class="status"><span>${esc(t('hi'))} <b>${esc(state.user)}</b></span></div>`;
+  }
+  const section = (title, html) => `<div class="section-title">${esc(title)}</div><div class="list">${html || `<div class="empty">${esc(t('noneYet'))}</div>`}</div>`;
+  h += section(t('myAds'), ads.filter(isOwn).map(adCard).join(''));
+  h += section(t('myProfiles'), providers.filter(isOwn).map(svCard).join(''));
+  const favItems = favs.map(id => ads.find(a => a.id === id) ? adCard(ads.find(a => a.id === id)) : (providers.find(p => p.id === id) ? svCard(providers.find(p => p.id === id)) : '')).join('');
+  h += section(t('myFavs'), favItems);
+  $('meBox').innerHTML = h;
+  const ml = $('meLogin'); if (ml) ml.addEventListener('click', login);
+}
+function renderAll(){ renderAds(); renderSvc(); if (state.screen === 'me') renderMe(); }
+
+/* ================= Filter events ================= */
+['qAds','cityAds'].forEach(id => $(id).addEventListener('input', renderAds));
+['qSvc','citySvc'].forEach(id => $(id).addEventListener('input', renderSvc));
+$('chipsAds').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.goodsCat = b.dataset.k; $('chipsAds').innerHTML = chipsHtml(GOODS, state.goodsCat); renderAds(); });
+$('chipsSvc').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.svcCat = b.dataset.k; $('chipsSvc').innerHTML = chipsHtml(SERVICES, state.svcCat); renderSvc(); });
+async function ensureLoc(){ if (state.loc) return true; try { state.loc = await getLoc(); toast(t('nearOn')); return true; } catch(e){ toast(t('nearErr')); return false; } }
+$('sortAds').addEventListener('change', async e => {
+  state.sortAds = e.target.value;
+  if (state.sortAds === 'near' && !(await ensureLoc())){ state.sortAds = 'new'; e.target.value = 'new'; }
+  renderAds();
+});
+$('sortSvc').addEventListener('change', async e => {
+  state.sortSvc = e.target.value;
+  if (state.sortSvc === 'near' && !(await ensureLoc())){ state.sortSvc = 'new'; e.target.value = 'new'; }
+  renderSvc();
+});
+$('nearBtn').addEventListener('click', async () => {
+  if (await ensureLoc()){ state.sortAds = 'near'; $('sortAds').value = 'near'; renderAll(); }
+});
+document.addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (!it) return;
+  if (it.dataset.kind === 'ad') openAd(it.dataset.id); else openSvc(it.dataset.id);
+});
+
+/* ================= Detail sheet ================= */
+let lastFocus = null;
+function contactBtns(phone, wa){
+  const clean = String(phone).replace(/[^\d+]/g, '');
+  const digits = clean.replace(/\D/g, '').replace(/^00/, '');
+  return `<a class="btn" href="tel:${esc(clean)}">${esc(t('call'))}</a>` +
+    (wa ? `<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(digits)}">${esc(t('whatsapp'))}</a>` : '');
+}
+function sheetActions(item){
+  const isFav = favs.includes(item.id);
+  return `<button type="button" class="btn alt" data-act="fav" data-id="${esc(item.id)}">${esc(t(isFav ? 'unfav' : 'fav'))}</button>
+    <button type="button" class="btn alt" data-act="share" data-id="${esc(item.id)}">${esc(t('share'))}</button>
+    ${isOwn(item) ? `<button type="button" class="btn danger" data-act="del" data-id="${esc(item.id)}">${esc(t('del'))}</button>` : ''}
+    <button type="button" class="btn" data-act="close">${esc(t('close'))}</button>`;
+}
+function openSheet(html){
+  lastFocus = document.activeElement;
+  $('sheet').innerHTML = html;
+  $('sheetBg').classList.add('open'); $('sheetBg').setAttribute('aria-hidden', 'false');
+}
+function closeSheet(){
+  $('sheetBg').classList.remove('open'); $('sheetBg').setAttribute('aria-hidden', 'true');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+const gal = photos => photos && photos.length ? `<div class="gal">${photos.map(s => `<img src="${s}" alt="">`).join('')}</div>` : '';
+const dateOf = ts => new Date(ts).toLocaleDateString(state.lang === 'ar' ? 'ar' : 'en');
+function openAd(id){
+  const a = ads.find(x => x.id === id); if (!a) return;
+  const c = gcat(a.cat), d = distOf(a);
+  openSheet(`${gal(a.photos)}<h2>${esc(a.title)}</h2><div class="big-price">${fmt(a.price)}</div>
+    ${a.desc ? `<p class="desc">${esc(a.desc)}</p>` : ''}
+    <dl><dt>${esc(t('category'))}</dt><dd>${c.e} ${esc(lab(c))}</dd>
+    <dt>${esc(t('condition'))}</dt><dd>${esc(t(a.cond === 'new' ? 'condNew' : 'condUsed'))}</dd>
+    <dt>${esc(t('location'))}</dt><dd>${esc(a.city)}${a.area ? ', ' + esc(a.area) : ''}${d != null ? ' (' + fmtDist(d) + ')' : ''}</dd>
+    ${a.owner ? `<dt>${esc(t('seller'))}</dt><dd>${esc(a.owner)}</dd>` : ''}
+    <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(a.createdAt))}</dd></dl>
+    <div class="actions">${contactBtns(a.phone, true)}${sheetActions(a)}</div>`);
+}
+function openSvc(id){
+  const p = providers.find(x => x.id === id); if (!p) return;
+  const d = distOf(p);
+  openSheet(`${gal(p.photos)}<h2>${esc(p.name)}</h2><p>${esc(p.headline)}</p>
+    ${p.price != null && p.price !== '' ? `<div class="big-price">${esc(t('from'))} ${fmt(p.price)} ${esc(t(p.unit))}</div>` : ''}
+    ${p.bio ? `<p class="desc">${esc(p.bio)}</p>` : ''}
+    <dl><dt>${esc(t('services'))}</dt><dd>${p.services.map(k => esc(scat(k).e + ' ' + lab(scat(k)))).join('<br>')}</dd>
+    ${p.years ? `<dt>${esc(t('experience'))}</dt><dd>${esc(p.years)} ${esc(t('yrs'))}</dd>` : ''}
+    <dt>${esc(t('location'))}</dt><dd>${esc(p.city)}${p.area ? ', ' + esc(p.area) : ''}${d != null ? ' (' + fmtDist(d) + ')' : ''}</dd>
+    ${p.areas ? `<dt>${esc(t('workAreas'))}</dt><dd>${esc(p.areas)}</dd>` : ''}
+    ${p.avail ? `<dt>${esc(t('availability'))}</dt><dd>${esc(p.avail)}</dd>` : ''}
+    <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(p.createdAt))}</dd></dl>
+    <div class="actions">${contactBtns(p.phone, p.wa)}${sheetActions(p)}</div>`);
+}
+$('sheetBg').addEventListener('click', async e => {
+  if (e.target === $('sheetBg')) return closeSheet();
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'close') return closeSheet();
+  if (act === 'fav'){
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
+    save('pc_favs', favs);
+    if (id[0] === 'a') openAd(id); else openSvc(id);
+    if (state.screen === 'me') renderMe();
+    return;
+  }
+  if (act === 'share'){
+    const item = ads.find(x => x.id === id) || providers.find(x => x.id === id); if (!item) return;
+    const text = (item.title || item.name) + ' - Pi Corner';
+    try {
+      if (navigator.share) await navigator.share({title: 'Pi Corner', text, url: location.href});
+      else { await navigator.clipboard.writeText(text + ' ' + location.href); toast(t('copied')); }
+    } catch(err){}
+    return;
+  }
+  if (act === 'del'){
+    if (!confirm(t('confirmDel'))) return;
+    if (id[0] === 'a'){ ads = ads.filter(x => x.id !== id); save('pc_ads', ads); }
+    else { providers = providers.filter(x => x.id !== id); save('pc_providers', providers); }
+    favs = favs.filter(x => x !== id); save('pc_favs', favs);
+    closeSheet(); renderAll(); toast(t('deleted'));
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ================= Forms ================= */
+$('aFile').addEventListener('change', () => addPhotos($('aFile'), aPhotos, $('aPhotos')));
+$('sFile').addEventListener('change', () => addPhotos($('sFile'), sPhotos, $('sPhotos')));
+$('aPhotos').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b){ aPhotos.splice(+b.dataset.i, 1); renderPhotos(aPhotos, $('aPhotos')); } });
+$('sPhotos').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b){ sPhotos.splice(+b.dataset.i, 1); renderPhotos(sPhotos, $('sPhotos')); } });
+$('sChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.k; if (sSel.has(k)) sSel.delete(k); else sSel.add(k);
+  buildSvcPicker();
+});
+$('aLocBtn').addEventListener('click', async () => { try { aLoc = await getLoc(); $('aLocNote').textContent = t('locDone'); } catch(e){ toast(t('nearErr')); } });
+$('sLocBtn').addEventListener('click', async () => { try { sLoc = await getLoc(); $('sLocNote').textContent = t('locDone'); } catch(e){ toast(t('nearErr')); } });
+
+$('adForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (REQUIRE_PI_LOGIN && !state.user) return toast(t('needLogin'));
+  const title = $('aTitle').value.trim(), city = $('aCity').value.trim(), phone = $('aPhone').value.trim();
+  const price = parseFloat($('aPrice').value);
+  if (!title || !city || !validPhone(phone) || !(price > 0)) return toast(t('needFields'));
+  if (!aPhotos.length) return toast(t('needPhoto'));
+  const item = {
+    id: uid('a'), title, cat: $('aCat').value, cond: $('aCond').value, price, city,
+    area: $('aArea').value.trim(), phone, desc: $('aDesc').value.trim(), photos: aPhotos.slice(),
+    lat: aLoc ? aLoc.lat : null, lng: aLoc ? aLoc.lng : null, owner: state.user || '', createdAt: Date.now()
+  };
+  ads.unshift(item);
+  if (!save('pc_ads', ads)){ ads.shift(); return toast(t('storageFull')); }
+  $('adForm').reset(); aPhotos = []; aLoc = null; renderPhotos(aPhotos, $('aPhotos')); buildControls();
+  renderAll(); go('home'); toast(t('published'));
+});
+$('svcForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (REQUIRE_PI_LOGIN && !state.user) return toast(t('needLogin'));
+  const name = $('sName').value.trim(), headline = $('sHeadline').value.trim(), bio = $('sBio').value.trim();
+  const city = $('sCity').value.trim(), phone = $('sPhone').value.trim();
+  if (!name || !sSel.size || !headline || !bio || !city || !validPhone(phone)) return toast(t('needSvc'));
+  const priceRaw = $('sPrice').value;
+  const item = {
+    id: uid('p'), name, services: [...sSel], headline, bio, city,
+    area: $('sArea').value.trim(), areas: $('sAreas').value.trim(),
+    years: parseInt($('sYears').value, 10) || 0, avail: $('sAvail').value.trim(),
+    price: priceRaw === '' ? null : parseFloat(priceRaw), unit: $('sUnit').value,
+    phone, wa: $('sWa').checked, photos: sPhotos.slice(),
+    lat: sLoc ? sLoc.lat : null, lng: sLoc ? sLoc.lng : null, owner: state.user || '', createdAt: Date.now()
+  };
+  providers.unshift(item);
+  if (!save('pc_providers', providers)){ providers.shift(); return toast(t('storageFull')); }
+  $('svcForm').reset(); sPhotos = []; sLoc = null; sSel.clear(); renderPhotos(sPhotos, $('sPhotos')); buildControls();
+  renderAll(); go('svc'); toast(t('publishedSvc'));
+});
+
+/* ================= Sign in with Pi ================= */
+function onIncompletePaymentFound(payment){ /* Payments will be handled through the server in a later step. */ }
+function updateLogin(){
+  $('loginBtn').textContent = state.user ? (t('hi') + ' ' + state.user) : t('signin');
+  $('loginBtn').classList.toggle('on', !!state.user);
+}
+async function login(){
+  if (state.user) return;
+  if (typeof Pi === 'undefined') return toast(t('noPi'));
+  try {
+    const auth = await Pi.authenticate(['username'], onIncompletePaymentFound);
+    state.user = auth.user.username;
+    updateLogin(); renderAll();
+  } catch(err){ toast(t('piFail')); }
+}
+$('loginBtn').addEventListener('click', login);
+
+/* ================= Start ================= */
+applyLang();
+</script>
+</body>
+</html>
