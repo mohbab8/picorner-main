@@ -260,6 +260,8 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
 /* ================= Settings ================= */
 // true = posting requires Pi login (use Pi Browser). Set to false only to test in a regular browser.
 const REQUIRE_PI_LOGIN = true;
+// Payments server (the Vercel functions api/pi/approve and api/pi/complete live on the same domain).
+const BACKEND_URL = window.location.origin;
 // Mainnet: no sandbox flag.
 try { Pi.init({ version: "2.0" }); } catch (e) {}
 
@@ -356,6 +358,8 @@ const I18N = {
     maxPhotos:'الحد الأقصى 4 صور.', photoErr:'تعذّر قراءة الصورة.',
     noPi:'افتح التطبيق من Pi Browser لتسجيل الدخول.', piFail:'تعذّر تسجيل الدخول. حاول مرة أخرى.',
     confirmDel:'هل تريد الحذف؟', copied:'تم نسخ الرابط',
+    buyPi:'ادفع بـ Pi', payOk:'تم الدفع بنجاح', payCancel:'تم إلغاء الدفع', payError:'حدث خطأ في الدفع، حاول مرة أخرى',
+    testDesc:'هذا إعلان تجريبي لاختبار الدفع بعملة Pi في التطبيق.',
     piOnly:'كل المعاملات بعملة Pi فقط', terms:'الشروط', privacy:'الخصوصية'
   },
   en: {
@@ -407,6 +411,8 @@ const I18N = {
     maxPhotos:'Maximum 4 photos.', photoErr:'Could not read the photo.',
     noPi:'Open the app in Pi Browser to sign in.', piFail:'Sign-in failed. Please try again.',
     confirmDel:'Delete this?', copied:'Link copied',
+    buyPi:'Pay with Pi', payOk:'Payment successful', payCancel:'Payment cancelled', payError:'Payment error, please try again',
+    testDesc:'This is a test listing to try paying with Pi inside the app.',
     piOnly:'All payments are in Pi only', terms:'Terms', privacy:'Privacy'
   }
 };
@@ -431,6 +437,14 @@ let providers = load('pc_providers', []);
 let favs = load('pc_favs', []);
 let aPhotos = [], sPhotos = [], aLoc = null, sLoc = null;
 const sSel = new Set();
+
+// Built-in test listing (0.01 Pi) used to verify that payments work. It is not stored on the device.
+const TEST_AD = {
+  id: 'a_test', title: 'إعلان تجريبي للدفع | Payment test', cat: 'othergoods', cond: 'new', price: 0.01,
+  city: 'Pi Corner', area: '', phone: '', desc: '', photos: [], lat: null, lng: null,
+  owner: 'Pi Corner', createdAt: Date.now(), test: true
+};
+const allAds = () => [TEST_AD].concat(ads);
 
 const $ = id => document.getElementById(id);
 const t = k => (I18N[state.lang][k] !== undefined ? I18N[state.lang][k] : k);
@@ -597,7 +611,7 @@ function svCard(p){
 /* ================= Render ================= */
 function renderAds(){
   const q = $('qAds').value, city = $('cityAds').value;
-  let list = ads.filter(a =>
+  let list = allAds().filter(a =>
     (state.goodsCat === 'all' || a.cat === state.goodsCat) &&
     matches(a.title + ' ' + (a.desc || '') + ' ' + (a.area || ''), q) &&
     matches(a.city, city));
@@ -625,7 +639,10 @@ function renderMe(){
   const section = (title, html) => `<div class="section-title">${esc(title)}</div><div class="list">${html || `<div class="empty">${esc(t('noneYet'))}</div>`}</div>`;
   h += section(t('myAds'), ads.filter(isOwn).map(adCard).join(''));
   h += section(t('myProfiles'), providers.filter(isOwn).map(svCard).join(''));
-  const favItems = favs.map(id => ads.find(a => a.id === id) ? adCard(ads.find(a => a.id === id)) : (providers.find(p => p.id === id) ? svCard(providers.find(p => p.id === id)) : '')).join('');
+  const favItems = favs.map(id => {
+    const x = allAds().find(a => a.id === id) || providers.find(p => p.id === id);
+    return x ? (x.services ? svCard(x) : adCard(x)) : '';
+  }).join('');
   h += section(t('myFavs'), favItems);
   $('meBox').innerHTML = h;
   const ml = $('meLogin'); if (ml) ml.addEventListener('click', login);
@@ -683,16 +700,20 @@ function closeSheet(){
 const gal = photos => photos && photos.length ? `<div class="gal">${photos.map(s => `<img src="${s}" alt="">`).join('')}</div>` : '';
 const dateOf = ts => new Date(ts).toLocaleDateString(state.lang === 'ar' ? 'ar' : 'en');
 function openAd(id){
-  const a = ads.find(x => x.id === id); if (!a) return;
+  const a = allAds().find(x => x.id === id); if (!a) return;
   const c = gcat(a.cat), d = distOf(a);
+  const desc = a.test ? t('testDesc') : a.desc;
+  const main = a.test
+    ? `<button type="button" class="btn gold" data-act="buy" data-id="${esc(a.id)}">${esc(t('buyPi'))} (${fmt(a.price)})</button>`
+    : contactBtns(a.phone, true);
   openSheet(`${gal(a.photos)}<h2>${esc(a.title)}</h2><div class="big-price">${fmt(a.price)}</div>
-    ${a.desc ? `<p class="desc">${esc(a.desc)}</p>` : ''}
+    ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
     <dl><dt>${esc(t('category'))}</dt><dd>${c.e} ${esc(lab(c))}</dd>
     <dt>${esc(t('condition'))}</dt><dd>${esc(t(a.cond === 'new' ? 'condNew' : 'condUsed'))}</dd>
     <dt>${esc(t('location'))}</dt><dd>${esc(a.city)}${a.area ? ', ' + esc(a.area) : ''}${d != null ? ' (' + fmtDist(d) + ')' : ''}</dd>
     ${a.owner ? `<dt>${esc(t('seller'))}</dt><dd>${esc(a.owner)}</dd>` : ''}
     <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(a.createdAt))}</dd></dl>
-    <div class="actions">${contactBtns(a.phone, true)}${sheetActions(a)}</div>`);
+    <div class="actions">${main}${sheetActions(a)}</div>`);
 }
 function openSvc(id){
   const p = providers.find(x => x.id === id); if (!p) return;
@@ -713,6 +734,7 @@ $('sheetBg').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
   if (act === 'close') return closeSheet();
+  if (act === 'buy') return buy(id);
   if (act === 'fav'){
     favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
     save('pc_favs', favs);
@@ -721,7 +743,7 @@ $('sheetBg').addEventListener('click', async e => {
     return;
   }
   if (act === 'share'){
-    const item = ads.find(x => x.id === id) || providers.find(x => x.id === id); if (!item) return;
+    const item = allAds().find(x => x.id === id) || providers.find(x => x.id === id); if (!item) return;
     const text = (item.title || item.name) + ' - Pi Corner';
     try {
       if (navigator.share) await navigator.share({title: 'Pi Corner', text, url: location.href});
@@ -791,7 +813,18 @@ $('svcForm').addEventListener('submit', e => {
 });
 
 /* ================= Sign in with Pi ================= */
-function onIncompletePaymentFound(payment){ /* Payments will be handled through the server in a later step. */ }
+function postJSON(path, body){
+  return fetch(BACKEND_URL + path, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+}
+function onIncompletePaymentFound(payment){
+  try {
+    const paymentId = payment && payment.identifier;
+    const txid = payment && payment.transaction && payment.transaction.txid;
+    if (paymentId && txid) postJSON('/api/pi/complete', { paymentId, txid });
+  } catch(e){}
+}
 function updateLogin(){
   $('loginBtn').textContent = state.user ? (t('hi') + ' ' + state.user) : t('signin');
   $('loginBtn').classList.toggle('on', !!state.user);
@@ -800,12 +833,31 @@ async function login(){
   if (state.user) return;
   if (typeof Pi === 'undefined') return toast(t('noPi'));
   try {
-    const auth = await Pi.authenticate(['username'], onIncompletePaymentFound);
+    const auth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
     state.user = auth.user.username;
     updateLogin(); renderAll();
   } catch(err){ toast(t('piFail')); }
 }
 $('loginBtn').addEventListener('click', login);
+
+/* ================= Pay with Pi ================= */
+async function buy(id){
+  const a = allAds().find(x => x.id === id); if (!a) return;
+  if (typeof Pi === 'undefined') return toast(t('noPi'));
+  if (!state.user){ await login(); if (!state.user) return; }
+  try {
+    Pi.createPayment(
+      { amount: Number(a.price), memo: 'Pi Corner: ' + a.title, metadata: { listingId: a.id } },
+      {
+        onReadyForServerApproval: paymentId => postJSON('/api/pi/approve', { paymentId }),
+        onReadyForServerCompletion: (paymentId, txid) =>
+          postJSON('/api/pi/complete', { paymentId, txid }).then(() => toast(t('payOk'))),
+        onCancel: () => toast(t('payCancel')),
+        onError: () => toast(t('payError'))
+      }
+    );
+  } catch(e){ toast(t('payError')); }
+}
 
 /* ================= Start ================= */
 applyLang();
