@@ -380,6 +380,11 @@ const I18N = {
     session:'انتهت الجلسة. سجّل الدخول مرة أخرى.', report:'إبلاغ عن محتوى مخالف', reported:'وصلنا بلاغك، شكراً.',
     shareApp:'شارك التطبيق مع أصحابك', appText:'بِع واشترِ بسهولة عبر Pi Corner، وتجد كل خدمة تحتاجها في مكان واحد.',
     waMsg:'السلام عليكم، شفت إعلانك في Pi Corner: ', payTest:'دفعة تجريبية 0.01 π',
+    fbTitle:'آراؤكم ومقترحاتكم', fbPh:'ما الذي تقترح إضافته أو تحسينه؟', fbSend:'إرسال', fbThanks:'وصلنا رأيك، شكراً لك.',
+    fbShort:'اكتب رأيك (5 أحرف على الأقل).', fbLimit:'وصلت للحد اليومي للرسائل.',
+    consentTitle:'الموافقة على تسجيل الدخول',
+    consentBody:'سنستخدم اسم المستخدم في Pi لتسجيل دخولك. ما تنشره (الإعلان ورقم الهاتف والصور والموقع التقريبي) يظهر لجميع المستخدمين.',
+    agree:'أوافق على الشروط وسياسة الخصوصية', goOn:'موافق ومتابعة', cancel:'إلغاء',
     piOnly:'كل المعاملات بعملة Pi فقط', terms:'الشروط', privacy:'الخصوصية'
   },
   en: {
@@ -439,6 +444,11 @@ const I18N = {
     session:'Session expired. Please sign in again.', report:'Report this post', reported:'Report received, thank you.',
     shareApp:'Share the app with friends', appText:'Buy and sell with ease via Pi Corner, and get every service you need in one place.',
     waMsg:'Hello, I saw your post on Pi Corner: ', payTest:'Test payment 0.01 π',
+    fbTitle:'Feedback and suggestions', fbPh:'What should we add or improve?', fbSend:'Send', fbThanks:'Thanks, we received your feedback.',
+    fbShort:'Write your feedback (at least 5 characters).', fbLimit:'Daily message limit reached.',
+    consentTitle:'Sign-in consent',
+    consentBody:'We use your Pi username to sign you in. What you post (listing, phone number, photos and approximate location) is visible to all users.',
+    agree:'I agree to the Terms and Privacy Policy', goOn:'Agree and continue', cancel:'Cancel',
     piOnly:'All payments are in Pi only', terms:'Terms', privacy:'Privacy'
   }
 };
@@ -708,10 +718,16 @@ function renderMe(){
     return x ? (x.services ? svCard(x) : adCard(x)) : '';
   }).join('');
   h += section(t('myFavs'), favItems);
+  h += `<div class="section-title">${esc(t('fbTitle'))}</div><div class="panel">
+    <textarea id="fbText" maxlength="1000" placeholder="${esc(t('fbPh'))}" aria-label="${esc(t('fbTitle'))}"></textarea>
+    <button type="button" class="btn" id="fbSend" style="margin-top:8px">${esc(t('fbSend'))}</button></div>`;
   h += `<div style="margin-top:18px"><button type="button" class="btn gold" id="shareApp">${esc(t('shareApp'))}</button>
     <button type="button" class="link" id="payTest">${esc(t('payTest'))}</button></div>`;
   $('meBox').innerHTML = h;
   const ml = $('meLogin'); if (ml) ml.addEventListener('click', login);
+  $('fbText').value = fbDraft;
+  $('fbText').addEventListener('input', e => { fbDraft = e.target.value; });
+  $('fbSend').addEventListener('click', sendFeedback);
   $('shareApp').addEventListener('click', () => shareText(t('appText')));
   $('payTest').addEventListener('click', buy);
 }
@@ -762,6 +778,7 @@ function openSheet(html){
   $('sheetBg').classList.add('open'); $('sheetBg').setAttribute('aria-hidden', 'false');
 }
 function closeSheet(){
+  if (consentWait) consentWait.done(false);
   $('sheetBg').classList.remove('open'); $('sheetBg').setAttribute('aria-hidden', 'true');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
@@ -908,9 +925,38 @@ function updateLogin(){
   $('loginBtn').textContent = state.user ? (t('hi') + ' ' + state.user) : t('signin');
   $('loginBtn').classList.toggle('on', !!state.user);
 }
+let consentWait = null, fbDraft = '';
+function askConsent(){
+  if (load('pc_consent', false)) return Promise.resolve(true);
+  if (consentWait) return consentWait.promise;
+  openSheet(`<h2>${esc(t('consentTitle'))}</h2><p class="desc">${esc(t('consentBody'))}</p>
+    <p class="hint"><a href="term.html">${esc(t('terms'))}</a> | <a href="privacy.html">${esc(t('privacy'))}</a></p>
+    <label style="display:flex;gap:8px;margin:12px 0"><input type="checkbox" id="agreeBox" style="width:auto;min-height:0">${esc(t('agree'))}</label>
+    <button type="button" class="btn" id="agreeGo" disabled>${esc(t('goOn'))}</button>
+    <button type="button" class="btn alt" data-act="close">${esc(t('cancel'))}</button>`);
+  let resolve;
+  consentWait = { promise: new Promise(r => { resolve = r; }) };
+  consentWait.done = ok => { consentWait = null; resolve(ok); };
+  $('agreeBox').addEventListener('change', e => { $('agreeGo').disabled = !e.target.checked; });
+  $('agreeGo').addEventListener('click', () => { save('pc_consent', true); consentWait.done(true); closeSheet(); });
+  return consentWait.promise;
+}
+async function sendFeedback(){
+  const message = fbDraft.trim();
+  if (message.length < 5) return toast(t('fbShort'));
+  if (!state.user){ await login(); if (!state.user) return; }
+  const btn = $('fbSend'); btn.disabled = true;
+  try {
+    const r = await postJSON('/api/ads', { action: 'feedback', accessToken: state.token, message });
+    if (!r.ok) return toast(t(r.status === 429 ? 'fbLimit' : 'saveErr'));
+    fbDraft = ''; $('fbText').value = ''; toast(t('fbThanks'));
+  } catch(e){ toast(t('saveErr')); }
+  finally { btn.disabled = false; }
+}
 async function login(){
   if (state.user) return;
   if (typeof Pi === 'undefined') return toast(t('noPi'));
+  if (!(await askConsent())) return;
   try {
     const auth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
     state.user = auth.user.username; state.token = auth.accessToken;
