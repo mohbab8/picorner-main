@@ -136,6 +136,7 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
     <div class="brand">Pi <b>Corner</b></div>
     <div class="top-actions">
       <button class="pill" id="langBtn" type="button">EN</button>
+      <button class="pill" id="loginBtn" type="button" data-i18n="signin"></button>
     </div>
   </div>
   <div class="hero">
@@ -167,7 +168,6 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
     </div>
     <div class="count" id="countAds" aria-live="polite"></div>
     <div class="list" id="listAds"></div>
-    <button class="btn alt" type="button" id="payHome" data-i18n="payTest" style="margin-top:14px"></button>
   </section>
 
   <!-- Services -->
@@ -363,7 +363,7 @@ const I18N = {
     yrs:'سنة خبرة', from:'يبدأ من', seller:'صاحب الإعلان', category:'القسم', condition:'الحالة',
     location:'الموقع', posted:'تاريخ النشر', services:'الخدمات', experience:'الخبرة', workAreas:'مناطق الخدمة',
     availability:'أوقات العمل', about:'نبذة', price:'السعر',
-    needLogin:'افتح التطبيق من Pi Browser ووافق على طلب Pi.',
+    needLogin:'سجّل الدخول بحساب Pi أولاً.',
     needFields:'املأ العنوان والسعر والمدينة ورقم تواصل صحيح.',
     needPhoto:'أضف صورة واحدة على الأقل.',
     needSvc:'اكتب الاسم، واختر نوع خدمة، واكتب العنوان والتفاصيل والمدينة ورقم صحيح.',
@@ -379,7 +379,7 @@ const I18N = {
     saveErr:'لم تتم العملية. حاول مرة أخرى.', publishing:'جاري النشر...', limit:'وصلت للحد اليومي (10 منشورات).',
     session:'انتهت الجلسة. سجّل الدخول مرة أخرى.', report:'إبلاغ عن محتوى مخالف', reported:'وصلنا بلاغك، شكراً.',
     shareApp:'شارك التطبيق مع أصحابك', appText:'بِع واشترِ بسهولة عبر Pi Corner، وتجد كل خدمة تحتاجها في مكان واحد.',
-    waMsg:'السلام عليكم، شفت إعلانك في Pi Corner: ', payTest:'جرّب الدفع بـ Pi (0.01 π)',
+    waMsg:'السلام عليكم، شفت إعلانك في Pi Corner: ', payTest:'دفعة تجريبية 0.01 π',
     fbTitle:'آراؤكم ومقترحاتكم', fbPh:'ما الذي تقترح إضافته أو تحسينه؟', fbSend:'إرسال', fbThanks:'وصلنا رأيك، شكراً لك.',
     fbShort:'اكتب رأيك (5 أحرف على الأقل).', fbLimit:'وصلت للحد اليومي للرسائل.',
     consentTitle:'الموافقة على تسجيل الدخول',
@@ -427,7 +427,7 @@ const I18N = {
     yrs:'years of experience', from:'From', seller:'Posted by', category:'Category', condition:'Condition',
     location:'Location', posted:'Posted', services:'Services', experience:'Experience', workAreas:'Service areas',
     availability:'Working hours', about:'About', price:'Price',
-    needLogin:'Open the app in Pi Browser and accept the Pi request.',
+    needLogin:'Sign in with Pi first.',
     needFields:'Fill in the title, price, city and a valid contact number.',
     needPhoto:'Add at least one photo.',
     needSvc:'Enter your name, pick a service, and fill in the headline, details, city and a valid number.',
@@ -443,7 +443,7 @@ const I18N = {
     saveErr:'That did not work. Please try again.', publishing:'Publishing...', limit:'Daily limit reached (10 posts).',
     session:'Session expired. Please sign in again.', report:'Report this post', reported:'Report received, thank you.',
     shareApp:'Share the app with friends', appText:'Buy and sell with ease via Pi Corner, and get every service you need in one place.',
-    waMsg:'Hello, I saw your post on Pi Corner: ', payTest:'Try paying with Pi (0.01 π)',
+    waMsg:'Hello, I saw your post on Pi Corner: ', payTest:'Test payment 0.01 π',
     fbTitle:'Feedback and suggestions', fbPh:'What should we add or improve?', fbSend:'Send', fbThanks:'Thanks, we received your feedback.',
     fbShort:'Write your feedback (at least 5 characters).', fbLimit:'Daily message limit reached.',
     consentTitle:'Sign-in consent',
@@ -705,7 +705,11 @@ function renderSvc(){
 }
 function renderMe(){
   let h = '';
-  if (state.user) h += `<div class="status"><span>${esc(t('hi'))} <b>${esc(state.user)}</b></span></div>`;
+  if (!state.user){
+    h += `<div class="panel"><p style="margin-bottom:12px">${esc(t('meSignin'))}</p><button class="btn" type="button" id="meLogin">${esc(t('signin'))}</button></div>`;
+  } else {
+    h += `<div class="status"><span>${esc(t('hi'))} <b>${esc(state.user)}</b></span></div>`;
+  }
   const section = (title, html) => `<div class="section-title">${esc(title)}</div><div class="list">${html || `<div class="empty">${esc(t('noneYet'))}</div>`}</div>`;
   h += section(t('myAds'), ads.filter(isOwn).map(adCard).join(''));
   h += section(t('myProfiles'), providers.filter(isOwn).map(svCard).join(''));
@@ -717,14 +721,13 @@ function renderMe(){
   h += `<div class="section-title">${esc(t('fbTitle'))}</div><div class="panel">
     <textarea id="fbText" maxlength="1000" placeholder="${esc(t('fbPh'))}" aria-label="${esc(t('fbTitle'))}"></textarea>
     <button type="button" class="btn" id="fbSend" style="margin-top:8px">${esc(t('fbSend'))}</button></div>`;
-  h += `<div style="margin-top:18px"><button type="button" class="btn gold" id="shareApp">${esc(t('shareApp'))}</button>
-    <button type="button" class="btn alt" id="payTest" style="margin-top:8px">${esc(t('payTest'))}</button></div>`;
+  h += `<div style="margin-top:18px"><button type="button" class="btn gold" id="shareApp">${esc(t('shareApp'))}</button></div>`;
   $('meBox').innerHTML = h;
+  const ml = $('meLogin'); if (ml) ml.addEventListener('click', login);
   $('fbText').value = fbDraft;
   $('fbText').addEventListener('input', e => { fbDraft = e.target.value; });
   $('fbSend').addEventListener('click', sendFeedback);
   $('shareApp').addEventListener('click', () => shareText(t('appText')));
-  $('payTest').addEventListener('click', buy);
 }
 function renderAll(){ renderQuick(); renderAds(); renderSvc(); if (state.screen === 'me') renderMe(); }
 
@@ -773,6 +776,7 @@ function openSheet(html){
   $('sheetBg').classList.add('open'); $('sheetBg').setAttribute('aria-hidden', 'false');
 }
 function closeSheet(){
+  if (consentWait) consentWait.done(false);
   $('sheetBg').classList.remove('open'); $('sheetBg').setAttribute('aria-hidden', 'true');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
@@ -915,8 +919,26 @@ function onIncompletePaymentFound(payment){
     if (paymentId && txid) postJSON('/api/pi/complete', { paymentId, txid });
   } catch(e){}
 }
-function updateLogin(){}
-let fbDraft = '';
+function updateLogin(){
+  $('loginBtn').textContent = state.user ? (t('hi') + ' ' + state.user) : t('signin');
+  $('loginBtn').classList.toggle('on', !!state.user);
+}
+let consentWait = null, fbDraft = '';
+function askConsent(){
+  if (load('pc_consent', false)) return Promise.resolve(true);
+  if (consentWait) return consentWait.promise;
+  openSheet(`<h2>${esc(t('consentTitle'))}</h2><p class="desc">${esc(t('consentBody'))}</p>
+    <p class="hint"><a href="term.html">${esc(t('terms'))}</a> | <a href="privacy.html">${esc(t('privacy'))}</a></p>
+    <label style="display:flex;gap:8px;margin:12px 0"><input type="checkbox" id="agreeBox" style="width:auto;min-height:0">${esc(t('agree'))}</label>
+    <button type="button" class="btn" id="agreeGo" disabled>${esc(t('goOn'))}</button>
+    <button type="button" class="btn alt" data-act="close">${esc(t('cancel'))}</button>`);
+  let resolve;
+  consentWait = { promise: new Promise(r => { resolve = r; }) };
+  consentWait.done = ok => { consentWait = null; resolve(ok); };
+  $('agreeBox').addEventListener('change', e => { $('agreeGo').disabled = !e.target.checked; });
+  $('agreeGo').addEventListener('click', () => { save('pc_consent', true); consentWait.done(true); closeSheet(); });
+  return consentWait.promise;
+}
 async function sendFeedback(){
   const message = fbDraft.trim();
   if (message.length < 5) return toast(t('fbShort'));
@@ -929,20 +951,17 @@ async function sendFeedback(){
   } catch(e){ toast(t('saveErr')); }
   finally { btn.disabled = false; }
 }
-let loginWait = null;
-function login(){
-  if (state.user) return Promise.resolve();
-  if (!loginWait) loginWait = signIn().finally(() => { loginWait = null; });
-  return loginWait;
-}
-async function signIn(){
+async function login(){
+  if (state.user) return;
   if (typeof Pi === 'undefined') return toast(t('noPi'));
+  if (!(await askConsent())) return;
   try {
     const auth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
     state.user = auth.user.username; state.token = auth.accessToken;
     updateLogin(); renderAll();
   } catch(err){ toast(t('piFail')); }
 }
+$('loginBtn').addEventListener('click', login);
 
 /* ================= Pay with Pi ================= */
 async function buy(){
@@ -961,8 +980,6 @@ async function buy(){
     );
   } catch(e){ toast(t('payError')); }
 }
-
-$('payHome').addEventListener('click', buy);
 
 /* ================= Start ================= */
 applyLang();
