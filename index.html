@@ -23,22 +23,32 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 
 /* Header */
-.top{background:var(--ink);color:#fff;padding:14px 16px 22px;position:relative;overflow:hidden}
+.top{background:var(--ink);color:#fff;padding:10px 16px 14px;position:relative;overflow:hidden}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
 .brand{font-weight:800;font-size:22px;letter-spacing:.2px}
 .brand b{color:var(--saffron)}
 .top-actions{display:flex;gap:8px}
 .pill{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
 .pill.on{border-color:var(--saffron);color:var(--saffron)}
-.hero{position:relative;z-index:1;margin-top:18px;max-width:72%}
+.hero{position:relative;z-index:1;margin-top:10px;max-width:100%}
 .hero h1{font-size:24px;line-height:1.35;font-weight:800}
 .hero p{margin-top:6px;color:#CFC6EE;font-size:15px}
 .rings{position:absolute;inset-inline-end:-60px;bottom:-70px;width:230px;height:230px;border-radius:50%;
-  background:repeating-radial-gradient(circle at center,transparent 0 22px,rgba(242,169,0,.55) 22px 24px);opacity:.85}
+  background:repeating-radial-gradient(circle at center,transparent 0 22px,rgba(242,169,0,.55) 22px 24px);opacity:.3}
 .rings::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;background:var(--saffron)}
 
+.hero-cta{position:relative;z-index:1;display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hero-cta button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:var(--saffron);color:var(--ink)}
+.hero-cta button + button{background:#fff}
+.quick{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.quick button{flex:0 0 78px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px;font-size:12px;font-weight:500;line-height:1.3}
+.quick span{display:block;font-size:20px}
+.empty .btn{margin-top:14px}
+.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;margin:12px auto 0;display:block}
+
 /* Screens */
-main{max-width:720px;margin:0 auto;padding:16px}
+main{max-width:720px;margin:0 auto;padding:12px 16px}
 .screen{display:none}
 .screen.active{display:block}
 .section-title{font-size:18px;font-weight:700;margin:14px 0 10px}
@@ -133,12 +143,18 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
     <h1 data-i18n="heroTitle"></h1>
     <p data-i18n="heroSub"></p>
   </div>
+  <div class="hero-cta">
+    <button type="button" id="ctaAd" data-i18n="ctaAd"></button>
+    <button type="button" id="ctaSvc" data-i18n="ctaSvc"></button>
+  </div>
   <div class="rings" aria-hidden="true"></div>
 </header>
 
 <main>
   <!-- Ads -->
   <section class="screen active" id="s-home">
+    <div class="section-title" style="margin-top:0" data-i18n="quickTitle"></div>
+    <div class="quick" id="quick"></div>
     <div class="row">
       <input id="qAds" type="search" data-i18n-ph="qPhAds" autocomplete="off">
     </div>
@@ -258,8 +274,6 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
 
 <script>
 /* ================= Settings ================= */
-// true = posting requires Pi login (use Pi Browser). Set to false only to test in a regular browser.
-const REQUIRE_PI_LOGIN = true;
 // Payments server (the Vercel functions api/pi/approve and api/pi/complete live on the same domain).
 const BACKEND_URL = window.location.origin;
 // Mainnet: no sandbox flag.
@@ -311,8 +325,8 @@ const UNITS = ['uVisit','uHour','uDay','uJob'];
 const I18N = {
   ar: {
     langBtn:'EN', signin:'الدخول بحساب Pi', hi:'أهلاً',
-    heroTitle:'اشترِ وبِع واطلب خدمات في منطقتك',
-    heroSub:'سوق محلي للسلع وخدمات المنازل. كل الأسعار والمعاملات بعملة Pi.',
+    heroTitle:'بِع واشترِ بسهولة عبر Pi\u00a0Corner',
+    heroSub:'وكل خدمة تحتاجها في مكان واحد، بالقرب منك وبعملة Pi.',
     navHome:'الإعلانات', navSvc:'الخدمات', navAdd:'أضف', navMe:'حسابي',
     qPhAds:'ابحث عن منتج', qPhSvc:'ابحث عن فني أو خدمة', cityPh:'المدينة',
     nearBtn:'الأقرب إليّ', nearOn:'تم تحديد موقعك التقريبي', nearErr:'تعذّر تحديد الموقع. تأكد من السماح بالوصول للموقع.',
@@ -360,12 +374,18 @@ const I18N = {
     confirmDel:'هل تريد الحذف؟', copied:'تم نسخ الرابط',
     buyPi:'ادفع بـ Pi', payOk:'تم الدفع بنجاح', payCancel:'تم إلغاء الدفع', payError:'حدث خطأ في الدفع، حاول مرة أخرى',
     testDesc:'هذا إعلان تجريبي لاختبار الدفع بعملة Pi في التطبيق.',
+    ctaAd:'أضف إعلانك مجاناً', ctaSvc:'سجّل خدمتك', quickTitle:'تحتاج فني أو خدمة؟', more:'كل الخدمات',
+    loading:'جاري التحميل...', loadErr:'تعذّر تحميل الإعلانات. تأكد من الإنترنت.', retry:'حاول مرة أخرى',
+    saveErr:'لم تتم العملية. حاول مرة أخرى.', publishing:'جاري النشر...', limit:'وصلت للحد اليومي (10 منشورات).',
+    session:'انتهت الجلسة. سجّل الدخول مرة أخرى.', report:'إبلاغ عن محتوى مخالف', reported:'وصلنا بلاغك، شكراً.',
+    shareApp:'شارك التطبيق مع أصحابك', appText:'بِع واشترِ بسهولة عبر Pi Corner، وتجد كل خدمة تحتاجها في مكان واحد.',
+    waMsg:'السلام عليكم، شفت إعلانك في Pi Corner: ', payTest:'دفعة تجريبية 0.01 π',
     piOnly:'كل المعاملات بعملة Pi فقط', terms:'الشروط', privacy:'الخصوصية'
   },
   en: {
     langBtn:'عربي', signin:'Sign in with Pi', hi:'Hi',
-    heroTitle:'Buy, sell and hire help near you',
-    heroSub:'A local marketplace for goods and home services. All prices and payments are in Pi.',
+    heroTitle:'Buy and sell with ease via Pi\u00a0Corner',
+    heroSub:'Every service you need in one place, near you, priced in Pi.',
     navHome:'Listings', navSvc:'Services', navAdd:'Add', navMe:'Account',
     qPhAds:'Search for an item', qPhSvc:'Search for a pro or service', cityPh:'City',
     nearBtn:'Near me', nearOn:'Your approximate location is set', nearErr:'Could not get your location. Please allow location access.',
@@ -413,13 +433,18 @@ const I18N = {
     confirmDel:'Delete this?', copied:'Link copied',
     buyPi:'Pay with Pi', payOk:'Payment successful', payCancel:'Payment cancelled', payError:'Payment error, please try again',
     testDesc:'This is a test listing to try paying with Pi inside the app.',
+    ctaAd:'Post a free listing', ctaSvc:'Offer your service', quickTitle:'Need a technician or a service?', more:'All services',
+    loading:'Loading...', loadErr:'Could not load listings. Check your connection.', retry:'Try again',
+    saveErr:'That did not work. Please try again.', publishing:'Publishing...', limit:'Daily limit reached (10 posts).',
+    session:'Session expired. Please sign in again.', report:'Report this post', reported:'Report received, thank you.',
+    shareApp:'Share the app with friends', appText:'Buy and sell with ease via Pi Corner, and get every service you need in one place.',
+    waMsg:'Hello, I saw your post on Pi Corner: ', payTest:'Test payment 0.01 π',
     piOnly:'All payments are in Pi only', terms:'Terms', privacy:'Privacy'
   }
 };
 
 /* ================= Storage ================= */
-// Data layer: today it uses this device's storage. To share listings between all users,
-// replace load/save with calls to a server API (Vercel function + database).
+// Listings are shared through /api/ads. Only language and favorites stay on this device.
 const mem = {};
 function load(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return (k in mem) ? mem[k] : d; } }
 function save(k, v){ mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
@@ -430,21 +455,15 @@ const state = {
   screen: 'home', tab: 'ad',
   goodsCat: 'all', svcCat: 'all',
   sortAds: 'new', sortSvc: 'new',
-  loc: null, user: null
+  loc: null, user: null, token: null, status: 'loading'
 };
-let ads = load('pc_ads', []);
-let providers = load('pc_providers', []);
+let ads = [];
+let providers = [];
 let favs = load('pc_favs', []);
 let aPhotos = [], sPhotos = [], aLoc = null, sLoc = null;
 const sSel = new Set();
 
-// Built-in test listing (0.01 Pi) used to verify that payments work. It is not stored on the device.
-const TEST_AD = {
-  id: 'a_test', title: 'إعلان تجريبي للدفع | Payment test', cat: 'othergoods', cond: 'new', price: 0.01,
-  city: 'Pi Corner', area: '', phone: '', desc: '', photos: [], lat: null, lng: null,
-  owner: 'Pi Corner', createdAt: Date.now(), test: true
-};
-const allAds = () => [TEST_AD].concat(ads);
+const allAds = () => ads;
 
 const $ = id => document.getElementById(id);
 const t = k => (I18N[state.lang][k] !== undefined ? I18N[state.lang][k] : k);
@@ -452,9 +471,9 @@ const lab = c => c[state.lang];
 const gcat = k => GOODS.find(c => c.k === k) || GOODS[GOODS.length - 1];
 const scat = k => SERVICES.find(c => c.k === k) || SERVICES[SERVICES.length - 1];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fmt = n => Number(n).toLocaleString('en', {maximumFractionDigits: 4}) + ' π';
-const isOwn = x => !x.owner || x.owner === state.user;
+const isOwn = x => !!state.user && x.owner === state.user;
+const isAd = id => ads.some(a => a.id === id);
 
 let toastTimer;
 function toast(msg){
@@ -585,10 +604,55 @@ function sortList(list, mode){
 }
 function matches(txt, q){ return !q || txt.toLowerCase().includes(q.trim().toLowerCase()); }
 
+/* ================= Server ================= */
+async function loadData(){
+  try {
+    const r = await fetch('/api/ads');
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    ads = d.ads; providers = d.providers; state.status = 'ok';
+  } catch(e){ state.status = 'error'; }
+  renderAll();
+}
+async function api(action, extra){
+  const r = await postJSON('/api/ads', Object.assign({ action, accessToken: state.token }, extra));
+  if (r.ok) return r.json();
+  if (r.status === 401){ state.user = state.token = null; updateLogin(); throw new Error(t('session')); }
+  throw new Error(t(r.status === 429 ? 'limit' : 'saveErr'));
+}
+function emptyBox(msg, btn, act){
+  if (state.status === 'loading') return `<div class="empty">${esc(t('loading'))}</div>`;
+  if (state.status === 'error'){ msg = t('loadErr'); btn = t('retry'); act = 'retry'; }
+  return `<div class="empty">${esc(msg)}<button type="button" class="btn gold" data-empty="${act}">${esc(btn)}</button></div>`;
+}
+const QUICK = ['plumbing','electric','cleaning','ac','carpentry','painting','appliance'];
+function renderQuick(){
+  $('quick').innerHTML = QUICK.map(k => { const c = scat(k); return `<button type="button" data-q="${k}"><span aria-hidden="true">${c.e}</span>${esc(lab(c))}</button>`; }).join('') +
+    `<button type="button" data-q="all"><span aria-hidden="true">✨</span>${esc(t('more'))}</button>`;
+}
+function openForm(tab){ go('add'); showTab(tab); }
+$('ctaAd').addEventListener('click', () => openForm('ad'));
+$('ctaSvc').addEventListener('click', () => openForm('svc'));
+$('quick').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  state.svcCat = b.dataset.q; $('chipsSvc').innerHTML = chipsHtml(SERVICES, state.svcCat); renderSvc(); go('svc');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-empty]'); if (!b) return;
+  if (b.dataset.empty === 'retry'){ state.status = 'loading'; renderAll(); loadData(); }
+  else openForm(b.dataset.empty);
+});
+async function shareText(text){
+  try {
+    if (navigator.share) await navigator.share({title: 'Pi Corner', text, url: location.origin});
+    else { await navigator.clipboard.writeText(text + ' ' + location.origin); toast(t('copied')); }
+  } catch(e){}
+}
+
 /* ================= Cards ================= */
 function adCard(a){
   const c = gcat(a.cat), d = distOf(a);
-  const thumb = a.photos && a.photos[0] ? `<img class="thumb" src="${a.photos[0]}" alt="">` : `<div class="thumb" aria-hidden="true">${c.e}</div>`;
+  const thumb = a.photos && a.photos[0] ? `<img class="thumb" loading="lazy" src="${esc(a.photos[0])}" alt="">` : `<div class="thumb" aria-hidden="true">${c.e}</div>`;
   return `<button type="button" class="item" data-kind="ad" data-id="${esc(a.id)}">${thumb}
     <div class="item-body"><div class="item-title">${esc(a.title)}</div>
       <div class="item-meta">${esc(a.city)}${a.area ? ', ' + esc(a.area) : ''}</div>
@@ -597,7 +661,7 @@ function adCard(a){
 }
 function svCard(p){
   const d = distOf(p), first = scat(p.services[0]);
-  const thumb = p.photos && p.photos[0] ? `<img class="thumb" src="${p.photos[0]}" alt="">` : `<div class="thumb svc" aria-hidden="true">${first.e}</div>`;
+  const thumb = p.photos && p.photos[0] ? `<img class="thumb" loading="lazy" src="${esc(p.photos[0])}" alt="">` : `<div class="thumb svc" aria-hidden="true">${first.e}</div>`;
   const chips = p.services.slice(0, 3).map(k => `<span class="mini">${esc(lab(scat(k)))}</span>`).join('') +
     (p.services.length > 3 ? `<span class="mini">+${p.services.length - 3}</span>` : '');
   return `<button type="button" class="item" data-kind="svc" data-id="${esc(p.id)}">${thumb}
@@ -617,7 +681,7 @@ function renderAds(){
     matches(a.city, city));
   list = sortList(list, state.sortAds);
   $('countAds').textContent = list.length + ' ' + t('results');
-  $('listAds').innerHTML = list.length ? list.map(adCard).join('') : `<div class="empty">${esc(t('emptyAds'))}</div>`;
+  $('listAds').innerHTML = list.length ? list.map(adCard).join('') : emptyBox(t('emptyAds'), t('ctaAd'), 'ad');
 }
 function renderSvc(){
   const q = $('qSvc').value, city = $('citySvc').value;
@@ -627,7 +691,7 @@ function renderSvc(){
     matches(p.city + ' ' + (p.area || '') + ' ' + (p.areas || ''), city));
   list = sortList(list, state.sortSvc);
   $('countSvc').textContent = list.length + ' ' + t('results');
-  $('listSvc').innerHTML = list.length ? list.map(svCard).join('') : `<div class="empty">${esc(t('emptySvc'))}</div>`;
+  $('listSvc').innerHTML = list.length ? list.map(svCard).join('') : emptyBox(t('emptySvc'), t('ctaSvc'), 'svc');
 }
 function renderMe(){
   let h = '';
@@ -644,10 +708,14 @@ function renderMe(){
     return x ? (x.services ? svCard(x) : adCard(x)) : '';
   }).join('');
   h += section(t('myFavs'), favItems);
+  h += `<div style="margin-top:18px"><button type="button" class="btn gold" id="shareApp">${esc(t('shareApp'))}</button>
+    <button type="button" class="link" id="payTest">${esc(t('payTest'))}</button></div>`;
   $('meBox').innerHTML = h;
   const ml = $('meLogin'); if (ml) ml.addEventListener('click', login);
+  $('shareApp').addEventListener('click', () => shareText(t('appText')));
+  $('payTest').addEventListener('click', buy);
 }
-function renderAll(){ renderAds(); renderSvc(); if (state.screen === 'me') renderMe(); }
+function renderAll(){ renderQuick(); renderAds(); renderSvc(); if (state.screen === 'me') renderMe(); }
 
 /* ================= Filter events ================= */
 ['qAds','cityAds'].forEach(id => $(id).addEventListener('input', renderAds));
@@ -675,17 +743,17 @@ document.addEventListener('click', e => {
 
 /* ================= Detail sheet ================= */
 let lastFocus = null;
-function contactBtns(phone, wa){
+function contactBtns(phone, wa, title){
   const clean = String(phone).replace(/[^\d+]/g, '');
   const digits = clean.replace(/\D/g, '').replace(/^00/, '');
   return `<a class="btn" href="tel:${esc(clean)}">${esc(t('call'))}</a>` +
-    (wa ? `<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(digits)}">${esc(t('whatsapp'))}</a>` : '');
+    (wa ? `<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(digits)}?text=${encodeURIComponent(t('waMsg') + title)}">${esc(t('whatsapp'))}</a>` : '');
 }
 function sheetActions(item){
   const isFav = favs.includes(item.id);
   return `<button type="button" class="btn alt" data-act="fav" data-id="${esc(item.id)}">${esc(t(isFav ? 'unfav' : 'fav'))}</button>
     <button type="button" class="btn alt" data-act="share" data-id="${esc(item.id)}">${esc(t('share'))}</button>
-    ${isOwn(item) ? `<button type="button" class="btn danger" data-act="del" data-id="${esc(item.id)}">${esc(t('del'))}</button>` : ''}
+    ${isOwn(item) ? `<button type="button" class="btn danger" data-act="del" data-id="${esc(item.id)}">${esc(t('del'))}</button>` : `<button type="button" class="link" data-act="report" data-id="${esc(item.id)}">${esc(t('report'))}</button>`}
     <button type="button" class="btn" data-act="close">${esc(t('close'))}</button>`;
 }
 function openSheet(html){
@@ -697,15 +765,13 @@ function closeSheet(){
   $('sheetBg').classList.remove('open'); $('sheetBg').setAttribute('aria-hidden', 'true');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
-const gal = photos => photos && photos.length ? `<div class="gal">${photos.map(s => `<img src="${s}" alt="">`).join('')}</div>` : '';
+const gal = photos => photos && photos.length ? `<div class="gal">${photos.map(s => `<img src="${esc(s)}" alt="">`).join('')}</div>` : '';
 const dateOf = ts => new Date(ts).toLocaleDateString(state.lang === 'ar' ? 'ar' : 'en');
 function openAd(id){
   const a = allAds().find(x => x.id === id); if (!a) return;
   const c = gcat(a.cat), d = distOf(a);
-  const desc = a.test ? t('testDesc') : a.desc;
-  const main = a.test
-    ? `<button type="button" class="btn gold" data-act="buy" data-id="${esc(a.id)}">${esc(t('buyPi'))} (${fmt(a.price)})</button>`
-    : contactBtns(a.phone, true);
+  const desc = a.desc;
+  const main = contactBtns(a.phone, true, a.title);
   openSheet(`${gal(a.photos)}<h2>${esc(a.title)}</h2><div class="big-price">${fmt(a.price)}</div>
     ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
     <dl><dt>${esc(t('category'))}</dt><dd>${c.e} ${esc(lab(c))}</dd>
@@ -727,18 +793,22 @@ function openSvc(id){
     ${p.areas ? `<dt>${esc(t('workAreas'))}</dt><dd>${esc(p.areas)}</dd>` : ''}
     ${p.avail ? `<dt>${esc(t('availability'))}</dt><dd>${esc(p.avail)}</dd>` : ''}
     <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(p.createdAt))}</dd></dl>
-    <div class="actions">${contactBtns(p.phone, p.wa)}${sheetActions(p)}</div>`);
+    <div class="actions">${contactBtns(p.phone, p.wa, p.headline)}${sheetActions(p)}</div>`);
 }
 $('sheetBg').addEventListener('click', async e => {
   if (e.target === $('sheetBg')) return closeSheet();
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
   if (act === 'close') return closeSheet();
-  if (act === 'buy') return buy(id);
+  if (act === 'report'){
+    if (!state.user){ await login(); if (!state.user) return; }
+    try { await api('report', {id}); toast(t('reported')); closeSheet(); loadData(); } catch(err){ toast(err.message); }
+    return;
+  }
   if (act === 'fav'){
     favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
     save('pc_favs', favs);
-    if (id[0] === 'a') openAd(id); else openSvc(id);
+    if (isAd(id)) openAd(id); else openSvc(id);
     if (state.screen === 'me') renderMe();
     return;
   }
@@ -746,15 +816,15 @@ $('sheetBg').addEventListener('click', async e => {
     const item = allAds().find(x => x.id === id) || providers.find(x => x.id === id); if (!item) return;
     const text = (item.title || item.name) + ' - Pi Corner';
     try {
-      if (navigator.share) await navigator.share({title: 'Pi Corner', text, url: location.href});
-      else { await navigator.clipboard.writeText(text + ' ' + location.href); toast(t('copied')); }
+      await shareText(text);
     } catch(err){}
     return;
   }
   if (act === 'del'){
     if (!confirm(t('confirmDel'))) return;
-    if (id[0] === 'a'){ ads = ads.filter(x => x.id !== id); save('pc_ads', ads); }
-    else { providers = providers.filter(x => x.id !== id); save('pc_providers', providers); }
+    try { await api('delete', {id}); } catch(err){ return toast(err.message); }
+    ads = ads.filter(x => x.id !== id);
+    providers = providers.filter(x => x.id !== id);
     favs = favs.filter(x => x !== id); save('pc_favs', favs);
     closeSheet(); renderAll(); toast(t('deleted'));
   }
@@ -774,40 +844,49 @@ $('sChips').addEventListener('click', e => {
 $('aLocBtn').addEventListener('click', async () => { try { aLoc = await getLoc(); $('aLocNote').textContent = t('locDone'); } catch(e){ toast(t('nearErr')); } });
 $('sLocBtn').addEventListener('click', async () => { try { sLoc = await getLoc(); $('sLocNote').textContent = t('locDone'); } catch(e){ toast(t('nearErr')); } });
 
-$('adForm').addEventListener('submit', e => {
+async function publish(form, kind, data){
+  if (!state.user){ await login(); if (!state.user){ toast(t('needLogin')); return null; } }
+  const btn = form.querySelector('[type=submit]');
+  if (btn.disabled) return null;
+  btn.disabled = true; btn.textContent = t('publishing');
+  try { return (await api('create', {kind, data})).item; }
+  catch(e){ toast(e.message); return null; }
+  finally { btn.disabled = false; btn.textContent = t(btn.dataset.i18n); }
+}
+$('adForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (REQUIRE_PI_LOGIN && !state.user) return toast(t('needLogin'));
   const title = $('aTitle').value.trim(), city = $('aCity').value.trim(), phone = $('aPhone').value.trim();
   const price = parseFloat($('aPrice').value);
   if (!title || !city || !validPhone(phone) || !(price > 0)) return toast(t('needFields'));
   if (!aPhotos.length) return toast(t('needPhoto'));
-  const item = {
-    id: uid('a'), title, cat: $('aCat').value, cond: $('aCond').value, price, city,
+  const data = {
+    title, cat: $('aCat').value, cond: $('aCond').value, price, city,
     area: $('aArea').value.trim(), phone, desc: $('aDesc').value.trim(), photos: aPhotos.slice(),
-    lat: aLoc ? aLoc.lat : null, lng: aLoc ? aLoc.lng : null, owner: state.user || '', createdAt: Date.now()
+    lat: aLoc ? aLoc.lat : null, lng: aLoc ? aLoc.lng : null
   };
+  const item = await publish($('adForm'), 'ad', data);
+  if (!item) return;
   ads.unshift(item);
-  if (!save('pc_ads', ads)){ ads.shift(); return toast(t('storageFull')); }
   $('adForm').reset(); aPhotos = []; aLoc = null; renderPhotos(aPhotos, $('aPhotos')); buildControls();
   renderAll(); go('home'); toast(t('published'));
 });
-$('svcForm').addEventListener('submit', e => {
+$('svcForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (REQUIRE_PI_LOGIN && !state.user) return toast(t('needLogin'));
   const name = $('sName').value.trim(), headline = $('sHeadline').value.trim(), bio = $('sBio').value.trim();
   const city = $('sCity').value.trim(), phone = $('sPhone').value.trim();
   if (!name || !sSel.size || !headline || !bio || !city || !validPhone(phone)) return toast(t('needSvc'));
   const priceRaw = $('sPrice').value;
-  const item = {
-    id: uid('p'), name, services: [...sSel], headline, bio, city,
+  const data = {
+    name, services: [...sSel], headline, bio, city,
     area: $('sArea').value.trim(), areas: $('sAreas').value.trim(),
     years: parseInt($('sYears').value, 10) || 0, avail: $('sAvail').value.trim(),
     price: priceRaw === '' ? null : parseFloat(priceRaw), unit: $('sUnit').value,
     phone, wa: $('sWa').checked, photos: sPhotos.slice(),
-    lat: sLoc ? sLoc.lat : null, lng: sLoc ? sLoc.lng : null, owner: state.user || '', createdAt: Date.now()
+    lat: sLoc ? sLoc.lat : null, lng: sLoc ? sLoc.lng : null
   };
+  const item = await publish($('svcForm'), 'svc', data);
+  if (!item) return;
   providers.unshift(item);
-  if (!save('pc_providers', providers)){ providers.shift(); return toast(t('storageFull')); }
   $('svcForm').reset(); sPhotos = []; sLoc = null; sSel.clear(); renderPhotos(sPhotos, $('sPhotos')); buildControls();
   renderAll(); go('svc'); toast(t('publishedSvc'));
 });
@@ -834,24 +913,23 @@ async function login(){
   if (typeof Pi === 'undefined') return toast(t('noPi'));
   try {
     const auth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
-    state.user = auth.user.username;
+    state.user = auth.user.username; state.token = auth.accessToken;
     updateLogin(); renderAll();
   } catch(err){ toast(t('piFail')); }
 }
 $('loginBtn').addEventListener('click', login);
 
 /* ================= Pay with Pi ================= */
-async function buy(id){
-  const a = allAds().find(x => x.id === id); if (!a) return;
+async function buy(){
   if (typeof Pi === 'undefined') return toast(t('noPi'));
   if (!state.user){ await login(); if (!state.user) return; }
   try {
     Pi.createPayment(
-      { amount: Number(a.price), memo: 'Pi Corner: ' + a.title, metadata: { listingId: a.id } },
+      { amount: 0.01, memo: 'Pi Corner test payment', metadata: { type: 'test' } },
       {
         onReadyForServerApproval: paymentId => postJSON('/api/pi/approve', { paymentId }),
         onReadyForServerCompletion: (paymentId, txid) =>
-          postJSON('/api/pi/complete', { paymentId, txid }).then(() => toast(t('payOk'))),
+          postJSON('/api/pi/complete', { paymentId, txid }).then(r => toast(t(r.ok ? 'payOk' : 'payError'))),
         onCancel: () => toast(t('payCancel')),
         onError: () => toast(t('payError'))
       }
@@ -861,6 +939,8 @@ async function buy(id){
 
 /* ================= Start ================= */
 applyLang();
+loadData();
+if (window.Pi && /PiBrowser/i.test(navigator.userAgent)) login();
 </script>
 </body>
 </html>
