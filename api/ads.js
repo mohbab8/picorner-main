@@ -82,6 +82,18 @@ export default async function handler(req, res) {
     if (!user) return res.status(401).json({ error: 'auth' });
     const id = /^[0-9a-f-]{36}$/.test(body.id) ? body.id : null;
 
+    if (body.action === 'feedback') {
+      const message = text(body.message, 1000);
+      if (message.length < 5) return res.status(400).json({ error: 'invalid' });
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const recent = await sb(`/rest/v1/pc_feedback?select=id&owner_uid=eq.${encodeURIComponent(user.uid)}&created_at=gte.${since}`);
+      if (!recent.ok) throw new Error(await recent.text());
+      if ((await recent.json()).length >= 5) return res.status(429).json({ error: 'limit' });
+      const r = await sb('/rest/v1/pc_feedback', { method: 'POST', body: JSON.stringify({ username: user.username, owner_uid: user.uid, message }) });
+      if (!r.ok) throw new Error(await r.text());
+      return res.status(200).json({ ok: true });
+    }
+
     if (body.action === 'create') {
       const kind = body.kind === 'svc' ? 'svc' : 'ad';
       const data = validate(kind, body.data || {});
