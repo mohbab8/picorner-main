@@ -153,6 +153,7 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
 <main>
   <!-- Ads -->
   <section class="screen active" id="s-home">
+    <button class="btn gold" id="nearSvcBtn" type="button" data-i18n="nearSvcBtn" style="margin-bottom:12px"></button>
     <div class="section-title" style="margin-top:0" data-i18n="quickTitle"></div>
     <div class="quick" id="quick"></div>
     <div class="row">
@@ -243,6 +244,7 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
         <div class="photos" id="sPhotos"></div>
         <span class="hint" data-i18n="photosHint"></span>
       </div>
+      <p class="hint" style="margin-bottom:6px" data-i18n="svcLocTip"></p>
       <button class="btn alt" type="button" id="sLocBtn" data-i18n="fLoc"></button>
       <p class="hint" id="sLocNote"></p>
       <div style="margin-top:12px"><button class="btn" type="submit" data-i18n="btnPublishSvc"></button></div>
@@ -329,7 +331,7 @@ const I18N = {
     heroSub:'وكل خدمة تحتاجها في مكان واحد، بالقرب منك وبعملة Pi.',
     navHome:'الإعلانات', navSvc:'الخدمات', navAdd:'أضف', navMe:'حسابي',
     qPhAds:'ابحث عن منتج', qPhSvc:'ابحث عن فني أو خدمة', cityPh:'المدينة',
-    nearBtn:'الأقرب إليّ', nearOn:'تم تحديد موقعك التقريبي', nearErr:'تعذّر تحديد الموقع. تأكد من السماح بالوصول للموقع.',
+    nearBtn:'الأقرب إليّ', nearSvcBtn:'📍 خدمات قريبة مني', svcLocTip:'حدد موقعك عشان الزبائن القريبين يلقوك.', nearOn:'تم تحديد موقعك التقريبي', nearErr:'تعذّر تحديد الموقع. تأكد من السماح بالوصول للموقع.',
     sortNew:'الأحدث', sortLow:'الأقل سعراً', sortHigh:'الأعلى سعراً', sortNear:'الأقرب', sortExp:'الأكثر خبرة',
     all:'الكل', results:'نتيجة',
     emptyAds:'لا توجد إعلانات هنا بعد. كن أول من يضيف إعلاناً.',
@@ -393,7 +395,7 @@ const I18N = {
     heroSub:'Every service you need in one place, near you, priced in Pi.',
     navHome:'Listings', navSvc:'Services', navAdd:'Add', navMe:'Account',
     qPhAds:'Search for an item', qPhSvc:'Search for a pro or service', cityPh:'City',
-    nearBtn:'Near me', nearOn:'Your approximate location is set', nearErr:'Could not get your location. Please allow location access.',
+    nearBtn:'Near me', nearSvcBtn:'📍 Services near me', svcLocTip:'Set your location so nearby customers can find you.', nearOn:'Your approximate location is set', nearErr:'Could not get your location. Please allow location access.',
     sortNew:'Newest', sortLow:'Lowest price', sortHigh:'Highest price', sortNear:'Nearest', sortExp:'Most experienced',
     all:'All', results:'results',
     emptyAds:'No listings here yet. Be the first to post one.',
@@ -749,6 +751,15 @@ $('sortSvc').addEventListener('change', async e => {
 });
 $('nearBtn').addEventListener('click', async () => {
   if (await ensureLoc()){ state.sortAds = 'near'; $('sortAds').value = 'near'; renderAll(); }
+});
+$('nearSvcBtn').addEventListener('click', async () => {
+  const b = $('nearSvcBtn'); b.disabled = true;
+  const ok = await ensureLoc(); b.disabled = false;
+  if (!ok) return;
+  state.svcCat = 'all'; state.sortSvc = 'near'; $('sortSvc').value = 'near';
+  $('qSvc').value = ''; $('citySvc').value = '';
+  $('chipsSvc').innerHTML = chipsHtml(SERVICES, 'all');
+  renderAll(); go('svc');
 });
 document.addEventListener('click', e => {
   const it = e.target.closest('.item'); if (!it) return;
