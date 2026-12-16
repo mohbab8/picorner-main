@@ -102,8 +102,14 @@ export default async function handler(req, res) {
 
     if (body.action === 'delete' && id) {
       // the owner_uid filter means users can only delete their own posts
-      const r = await sb(`/rest/v1/${TABLE}?id=eq.${id}&owner_uid=eq.${encodeURIComponent(user.uid)}`, { method: 'DELETE' });
+      const r = await sb(`/rest/v1/${TABLE}?id=eq.${id}&owner_uid=eq.${encodeURIComponent(user.uid)}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
       if (!r.ok) throw new Error(await r.text());
+      // remove the photos of the deleted post; a failure here only leaves unused files behind
+      const names = (await r.json()).flatMap(x => (x.data && x.data.photos) || []).map(u => u.split('/').pop());
+      if (names.length) {
+        const d = await sb(`/storage/v1/object/${BUCKET}`, { method: 'DELETE', body: JSON.stringify({ prefixes: names }) });
+        if (!d.ok) console.error('photo delete failed', await d.text());
+      }
       return res.status(200).json({ ok: true });
     }
 
