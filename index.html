@@ -216,6 +216,8 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
       <button class="btn alt" type="button" id="aLocBtn" data-i18n="fLoc"></button>
       <p class="hint" id="aLocNote"></p>
       <div style="margin-top:12px"><button class="btn" type="submit" data-i18n="btnPublishAd"></button></div>
+      <p class="hint" data-i18n="notice"></p>
+      <p class="hint"><span data-i18n="postAgree"></span> <a href="term.html" data-i18n="terms"></a></p>
     </form>
 
     <form id="svcForm" class="panel" novalidate hidden>
@@ -248,6 +250,8 @@ nav button.active{color:var(--violet);border-top-color:var(--violet);font-weight
       <button class="btn alt" type="button" id="sLocBtn" data-i18n="fLoc"></button>
       <p class="hint" id="sLocNote"></p>
       <div style="margin-top:12px"><button class="btn" type="submit" data-i18n="btnPublishSvc"></button></div>
+      <p class="hint" data-i18n="notice"></p>
+      <p class="hint"><span data-i18n="postAgree"></span> <a href="term.html" data-i18n="terms"></a></p>
     </form>
 
     <div class="panel tips">
@@ -387,7 +391,9 @@ const I18N = {
     consentTitle:'الموافقة على تسجيل الدخول',
     consentBody:'سنستخدم اسم المستخدم في Pi لتسجيل دخولك. ما تنشره (الإعلان ورقم الهاتف والصور والموقع التقريبي) يظهر لجميع المستخدمين.',
     agree:'أوافق على الشروط وسياسة الخصوصية', goOn:'موافق ومتابعة', cancel:'إلغاء',
-    piOnly:'كل المعاملات بعملة Pi فقط', terms:'الشروط', privacy:'الخصوصية'
+    piOnly:'كل المعاملات بعملة Pi فقط',
+    notice:'الدفع مباشرةً بين الطرفين بعد الاتفاق، وPi Corner غير مسؤول عن المعاملة. عاين قبل أن تدفع.',
+    postAgree:'بنشرك الإعلان فأنت توافق على الشروط.', terms:'الشروط', privacy:'الخصوصية'
   },
   en: {
     langBtn:'عربي', signin:'Sign in with Pi', hi:'Hi',
@@ -451,7 +457,9 @@ const I18N = {
     consentTitle:'Sign-in consent',
     consentBody:'We use your Pi username to sign you in. What you post (listing, phone number, photos and approximate location) is visible to all users.',
     agree:'I agree to the Terms and Privacy Policy', goOn:'Agree and continue', cancel:'Cancel',
-    piOnly:'All payments are in Pi only', terms:'Terms', privacy:'Privacy'
+    piOnly:'All payments are in Pi only',
+    notice:'Payment is made directly between the two parties once they agree. Pi Corner is not responsible for the deal. Check before you pay.',
+    postAgree:'By posting you agree to the Terms.', terms:'Terms', privacy:'Privacy'
   }
 };
 
@@ -805,6 +813,7 @@ function openAd(id){
     <dt>${esc(t('location'))}</dt><dd>${esc(a.city)}${a.area ? ', ' + esc(a.area) : ''}${d != null ? ' (' + fmtDist(d) + ')' : ''}</dd>
     ${a.owner ? `<dt>${esc(t('seller'))}</dt><dd>${esc(a.owner)}</dd>` : ''}
     <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(a.createdAt))}</dd></dl>
+    <p class="hint">${esc(t('notice'))}</p>
     <div class="actions">${main}${sheetActions(a)}</div>`);
 }
 function openSvc(id){
@@ -819,6 +828,7 @@ function openSvc(id){
     ${p.areas ? `<dt>${esc(t('workAreas'))}</dt><dd>${esc(p.areas)}</dd>` : ''}
     ${p.avail ? `<dt>${esc(t('availability'))}</dt><dd>${esc(p.avail)}</dd>` : ''}
     <dt>${esc(t('posted'))}</dt><dd>${esc(dateOf(p.createdAt))}</dd></dl>
+    <p class="hint">${esc(t('notice'))}</p>
     <div class="actions">${contactBtns(p.phone, p.wa, p.headline)}${sheetActions(p)}</div>`);
 }
 $('sheetBg').addEventListener('click', async e => {
